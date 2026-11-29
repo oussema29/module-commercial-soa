@@ -44,6 +44,14 @@ docker compose --profile services up -d --build
 python scenarios/scenario_complet.py --log-campaign docker:campaign-service --log-quotation docker:quotation-service
 ```
 
+Pour ouvrir la démonstration web après le démarrage Docker :
+
+```
+http://localhost:5173
+```
+
+Le front est léger (HTML/CSS/JavaScript) et passe par la passerelle sur `/api`. Il garde des données fictives visibles si les services ne sont pas encore prêts.
+
 Ou les services sur le poste (seulement l'infrastructure dans Docker) :
 
 ```

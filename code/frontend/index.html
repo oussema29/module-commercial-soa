@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Orion CRM - Module Commercial</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Orion">
+          <span class="brand-mark">O</span>
+          <span>ORION</span>
+        </a>
+        <nav class="nav-list" aria-label="Navigation principale">
+          <button class="nav-item active" data-view="dashboard">
+            <span class="nav-icon">⌂</span><span>Vue d'ensemble</span>
+          </button>
+          <button class="nav-item" data-view="campaigns">
+            <span class="nav-icon">◉</span><span>Campagnes</span>
+          </button>
+          <button class="nav-item" data-view="quotes">
+            <span class="nav-icon">▤</span><span>Devis</span>
+          </button>
+          <button class="nav-item" data-view="clients">
+            <span class="nav-icon">♙</span><span>Clients</span>
+          </button>
+        </nav>
+        <div class="sidebar-footer">
+          <span class="status-dot"></span>
+          <div><strong>Services</strong><small id="apiStatus">Mode démo</small></div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Mardi 29 novembre</p>
+            <h1 id="pageTitle">Vue d'ensemble</h1>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" aria-label="Notifications">♡</button>
+            <button class="profile-button" id="loginButton">
+              <span class="avatar">BM</span>
+              <span><strong id="profileName">Baha M.</strong><small id="profileRole">Administrateur</small></span>
+              <span>⌄</span>
+            </button>
+          </div>
+        </header>
+
+        <div id="viewRoot"></div>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="loginModal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+        <button class="modal-close" id="closeLogin" aria-label="Fermer">×</button>
+        <p class="eyebrow">Accès sécurisé</p>
+        <h2 id="loginTitle">Connexion</h2>
+        <p class="modal-copy">Utilisez un compte du service Auth provisoire.</p>
+        <form id="loginForm">
+          <label>Email<input type="email" name="email" value="marketing@exemple.tn" required /></label>
+          <label>Mot de passe<input type="password" name="motDePasse" value="marketing-demo-1" required /></label>
+          <p class="form-error" id="loginError"></p>
+          <button class="primary-button" type="submit">Se connecter</button>
+        </form>
+      </div>
+    </div>
+    <script src="./app.js"></script>
+  </body>
+</html>
