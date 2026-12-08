@@ -5,10 +5,14 @@ import { Observable, forkJoin, map, of } from 'rxjs';
 import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { droitsDe } from '../core/droits';
-import { entier, montant, pourcentage } from '../core/format';
-import { Role, StatistiquesCampagnes, StatistiquesClients, StatistiquesDevis } from '../core/models';
+import { EntierPipe, LIBELLES, MontantPipe, PourcentagePipe, entier, montant, pourcentage } from '../core/format';
+import {
+  PerformancesCampagnes, Role, StatistiquesCampagnes, StatistiquesClients, StatistiquesDevis,
+} from '../core/models';
+import { Barre, BarresComponent, COULEURS } from '../shared/barres.component';
 import { EnteteComponent } from '../shared/entete.component';
 import { Etat, EtatComponent, suivre } from '../shared/etat';
+import { StatutComponent } from '../shared/statut.component';
 
 interface Chiffre {
   libelle: string;
@@ -20,10 +24,24 @@ interface Donnees {
   clients: StatistiquesClients;
   devis: StatistiquesDevis | null;
   campagnes: StatistiquesCampagnes;
+  performances: PerformancesCampagnes | null;
+}
+
+interface Vue {
+  chiffres: Chiffre[];
+  barresClients: Barre[];
+  lignesCategories: string;
+  devis: StatistiquesDevis | null;
+  barresDevis: Barre[];
+  barresCampagnes: Barre[];
+  performances: PerformancesCampagnes | null;
+  /** Nouveaux prospects par campagne : fiches créées dans Customer (pas le compteur de formulaires de Campaign). */
+  prospects: Map<string, number>;
+  totalProspects: number;
 }
 
 /** Les quatre chiffres de chaque rôle (plan-detaille.md, incrément 1). */
-export function chiffresDuRole(role: Role, d: Donnees): Chiffre[] {
+export function chiffresDuRole(role: Role, d: Pick<Donnees, 'clients' | 'devis' | 'campagnes'>): Chiffre[] {
   const c = d.clients;
   const k = d.campagnes;
   const v = d.devis;
@@ -52,59 +70,168 @@ export function chiffresDuRole(role: Role, d: Donnees): Chiffre[] {
   ];
 }
 
+function vue(role: Role, d: Donnees): Vue {
+  const c = d.clients;
+  const v = d.devis;
+  const k = d.campagnes;
+  return {
+    chiffres: chiffresDuRole(role, d),
+    barresClients: [
+      { libelle: LIBELLES.client.PROSPECT, valeur: c.parStatut.PROSPECT, couleur: COULEURS.bleu },
+      { libelle: LIBELLES.client.CLIENT, valeur: c.parStatut.CLIENT, couleur: COULEURS.vert },
+      { libelle: LIBELLES.client.INACTIF, valeur: c.parStatut.INACTIF, couleur: COULEURS.gris },
+    ],
+    lignesCategories: [
+      `Particuliers ${c.parType.PARTICULIER} · Entreprises ${c.parType.ENTREPRISE}`,
+      'Par catégorie : ' + [...c.parCategorie.map((x) => `${x.nom} ${x.total}`), `sans catégorie ${c.sansCategorie}`].join(' · '),
+    ].join('\n'),
+    devis: v,
+    barresDevis: !v ? [] : [
+      { libelle: LIBELLES.devis.BROUILLON, valeur: v.parStatut.BROUILLON, couleur: COULEURS.gris },
+      { libelle: LIBELLES.devis.ENVOYE, valeur: v.parStatut.ENVOYE, couleur: COULEURS.bleu },
+      { libelle: LIBELLES.devis.ACCEPTE, valeur: v.parStatut.ACCEPTE, couleur: COULEURS.vert },
+      { libelle: LIBELLES.devis.REFUSE, valeur: v.parStatut.REFUSE, couleur: COULEURS.brique },
+      { libelle: `${LIBELLES.devis.EXPIRE} ou ${LIBELLES.devis.ANNULE.toLowerCase()}`, valeur: v.parStatut.EXPIRE + v.parStatut.ANNULE, couleur: COULEURS.gris },
+    ],
+    barresCampagnes: [
+      { libelle: LIBELLES.campagne.ACTIVE, valeur: k.parStatut.ACTIVE, couleur: COULEURS.vert },
+      { libelle: LIBELLES.campagne.SUSPENDUE, valeur: k.parStatut.SUSPENDUE, couleur: COULEURS.ambre },
+      { libelle: LIBELLES.campagne.BROUILLON, valeur: k.parStatut.BROUILLON, couleur: COULEURS.gris },
+      { libelle: LIBELLES.campagne.TERMINEE, valeur: k.parStatut.TERMINEE, couleur: COULEURS.gris },
+    ],
+    performances: d.performances,
+    prospects: new Map(c.parCampagneSource.map((p) => [p.campagneId, p.total])),
+    totalProspects: c.venusDeCampagnes,
+  };
+}
+
 @Component({
   selector: 'app-accueil',
   standalone: true,
-  imports: [NgFor, NgIf, AsyncPipe, RouterLink, EnteteComponent, EtatComponent],
+  imports: [
+    NgFor, NgIf, AsyncPipe, RouterLink, EnteteComponent, EtatComponent, BarresComponent, StatutComponent,
+    MontantPipe, EntierPipe, PourcentagePipe,
+  ],
   template: `
     <app-entete titre="Tableau de bord" [miettes]="[{ libelle: 'Accueil' }]"></app-entete>
 
-    <ng-container *ngIf="chiffres$ | async as etat">
-      <app-etat [etat]="etat"></app-etat>
-      <div class="chiffres" *ngIf="etat.statut === 'pret'">
-        <div class="chiffre" *ngFor="let c of etat.donnee">
-          <div class="libelle">{{ c.libelle }}</div>
-          <div class="valeur">{{ c.valeur }}</div>
-          <div class="discret">{{ c.detail }}</div>
-        </div>
-      </div>
-    </ng-container>
-
-    <section class="carte config" *ngIf="config$ | async as etat">
-      <h2>Ce que vous configurez</h2>
+    <ng-container *ngIf="vue$ | async as etat">
       <app-etat [etat]="etat"></app-etat>
       <ng-container *ngIf="etat.statut === 'pret'">
-        <a *ngFor="let c of etat.donnee" routerLink="/referentiels" class="element">
-          <span class="nb">{{ c.nombre }}</span><span>{{ c.libelle }}</span>
-        </a>
+        <div class="chiffres">
+          <div class="chiffre" *ngFor="let c of etat.donnee.chiffres">
+            <div class="libelle">{{ c.libelle }}</div>
+            <div class="valeur">{{ c.valeur }}</div>
+            <div class="discret">{{ c.detail }}</div>
+          </div>
+        </div>
+
+        <section class="carte config" *ngIf="config$ | async as conf">
+          <h2>Ce que vous configurez</h2>
+          <app-etat [etat]="conf"></app-etat>
+          <ng-container *ngIf="conf.statut === 'pret'">
+            <a *ngFor="let c of conf.donnee" routerLink="/referentiels" class="element">
+              <span class="nb">{{ c.nombre }}</span><span>{{ c.libelle }}</span>
+            </a>
+          </ng-container>
+        </section>
+
+        <div class="grille">
+          <section class="carte">
+            <h2>Clients par statut</h2>
+            <app-barres [barres]="etat.donnee.barresClients"></app-barres>
+            <div class="discret pied">{{ etat.donnee.lignesCategories }}</div>
+          </section>
+          <section class="carte" *ngIf="etat.donnee.devis as d">
+            <div class="titre-ligne"><h2>Devis par statut</h2><span class="taux">Taux d'acceptation {{ d.tauxAcceptation | pourcentage }}</span></div>
+            <app-barres [barres]="etat.donnee.barresDevis"></app-barres>
+            <div class="discret pied">Accepté : {{ d.montantHTAccepte | montant }} HT · en attente : {{ d.montantTTCEnAttente | montant }} TTC</div>
+          </section>
+          <section class="carte">
+            <h2>Campagnes par statut</h2>
+            <app-barres [barres]="etat.donnee.barresCampagnes"></app-barres>
+          </section>
+        </div>
+
+        <section class="carte" *ngIf="etat.donnee.performances as p">
+          <h2>Performance des campagnes</h2>
+          <div class="defile" *ngIf="p.contenu.length; else aucune">
+            <table class="t perf">
+              <thead><tr>
+                <th scope="col">Campagne</th><th scope="col">Statut</th><th scope="col" class="nombre">Budget prévu</th>
+                <th scope="col" class="nombre">Dépensé</th><th scope="col" class="nombre">Clics</th>
+                <th scope="col" class="nombre">Nouveaux prospects</th><th scope="col" class="nombre">Clients intéressés</th>
+                <th scope="col" class="nombre">Devis acceptés</th><th scope="col" class="nombre">CA (HT)</th>
+                <th scope="col" class="nombre">CPC</th><th scope="col" class="nombre">ROI</th>
+              </tr></thead>
+              <tbody>
+                <tr *ngFor="let l of p.contenu">
+                  <td><strong>{{ l.nom }}</strong></td>
+                  <td><app-statut genre="campagne" [valeur]="l.statut"></app-statut></td>
+                  <td class="nombre">{{ l.montantPrevu | montant }}</td>
+                  <td class="nombre">{{ l.montantDepense | montant }}</td>
+                  <td class="nombre">{{ l.clics | entier }}</td>
+                  <td class="nombre">{{ etat.donnee.prospects.get(l.campagneId) ?? 0 }}</td>
+                  <td class="nombre">{{ l.clientsInteresses | entier }}</td>
+                  <td class="nombre">{{ l.devisAcceptes | entier }}</td>
+                  <td class="nombre">{{ l.chiffreAffairesAttribue | montant }}</td>
+                  <td class="nombre">{{ l.cpc | montant }}</td>
+                  <td class="nombre"><strong>{{ l.roi | pourcentage }}</strong></td>
+                </tr>
+              </tbody>
+              <tfoot><tr>
+                <td>Total</td><td><br></td>
+                <td class="nombre">{{ p.totaux.montantPrevu | montant }}</td>
+                <td class="nombre">{{ p.totaux.montantDepense | montant }}</td>
+                <td class="nombre">{{ p.totaux.clics | entier }}</td>
+                <td class="nombre">{{ etat.donnee.totalProspects }}</td>
+                <td class="nombre">{{ p.totaux.clientsInteresses | entier }}</td>
+                <td class="nombre">{{ p.totaux.devisAcceptes | entier }}</td>
+                <td class="nombre">{{ p.totaux.chiffreAffairesAttribue | montant }}</td>
+                <td class="nombre">{{ p.totaux.cpc | montant }}</td>
+                <td class="nombre">{{ p.totaux.roi | pourcentage }}</td>
+              </tr></tfoot>
+            </table>
+          </div>
+          <ng-template #aucune><p class="discret">Aucune campagne pour l'instant.</p></ng-template>
+          <div class="discret">« — » : rien n'a été dépensé ou aucun clic. CA : devis acceptés liés à la campagne, hors taxes.
+            Nouveaux prospects : fiches créées dans le référentiel clients.</div>
+        </section>
       </ng-container>
-    </section>
+    </ng-container>
   `,
   styles: [`
     :host { display: flex; flex-direction: column; gap: 22px; }
-    .chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px; }
     .chiffre { background: #fff; border: 1px solid var(--bord); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 6px; }
     .libelle { font-size: 13px; color: var(--discret); font-weight: 500; }
     .valeur { font-family: var(--titre); font-size: 30px; font-weight: 700; }
-    .config { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 18px; }
+    .config { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 18px; margin-bottom: 22px; }
     .config h2 { flex: 1 1 200px; }
     .element { background: var(--fond); border: 1px solid var(--bord); border-radius: 10px; padding: 10px 14px; display: flex; align-items: baseline; gap: 8px; min-height: 44px; text-decoration: none; color: var(--texte-2); }
     .nb { font-family: var(--titre); font-weight: 700; font-size: 20px; color: var(--nuit); }
+    .grille { margin-bottom: 22px; }
+    .titre-ligne { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .taux { font-size: 12.5px; color: var(--sarcelle-fonce); font-weight: 600; }
+    .pied { border-top: 1px solid var(--bord-leger); padding-top: 10px; white-space: pre-line; }
+    .perf { min-width: 980px; }
+    .perf td:first-child { min-width: 170px; }
   `],
 })
 export class AccueilComponent {
-  readonly chiffres$: Observable<Etat<Chiffre[]>>;
+  readonly vue$: Observable<Etat<Vue>>;
   readonly config$: Observable<Etat<{ nombre: number; libelle: string }[]>> | null;
 
   constructor(api: ApiService, auth: AuthService) {
     const role = auth.role!;
     const droits = droitsDe(role);
-    this.chiffres$ = suivre(
+    this.vue$ = suivre(
       forkJoin({
         clients: api.statistiquesClients(),
         devis: droits.devis ? api.statistiquesDevis() : of(null),
         campagnes: api.statistiquesCampagnes(),
-      }).pipe(map((d) => chiffresDuRole(role, d))),
+        performances: droits.performance ? api.performances() : of(null),
+      }).pipe(map((d) => vue(role, d))),
     );
     // Seul l'administrateur configure les référentiels : il en voit le nombre
     this.config$ = role !== 'ADMIN' ? null : suivre(
