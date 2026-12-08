@@ -80,7 +80,7 @@ Ces choix ne figuraient pas dans la conception initiale ; ils sont tranchés ici
 2. **Montants en nombres décimaux JSON** (`1250.500`), à trois décimales au plus. Le service lit et calcule en `BigDecimal` ; le risque d'arrondi n'existe que chez un client JavaScript, négligeable pour ces montants.
 3. **Remises et TVA en pourcentage** (0 à 100), y compris `remiseGlobale`.
 4. **Le jeton n'est jamais exposé** par les routes des employés : ni `tokenReponse` dans `Devis`, ni `jeton` dans `Invitation`. Il n'existe que dans l'email du client.
-5. **Suppression d'une catégorie** (`DELETE /categories/{id}`) : 409 si des clients l'utilisent encore. La conception prévoit seulement que le client n'est pas supprimé en usage normal.
+5. **Suppression d'une catégorie** (`DELETE /categories/{id}`) : 409 si des clients l'utilisent encore. Un client, lui, ne se supprime jamais (pas de `DELETE /clients/{id}`) : il passe en `INACTIF` et garde son historique.
 6. **`GET /clients/destinataires`** : 404 si la catégorie n'existe pas (Campaign le transforme en 422 au lancement) ; liste vide si la catégorie existe sans client. Cela reprend la décision de contrôle de la catégorie.
 7. **Création d'un client** : le statut initial est `PROSPECT` par défaut ; le commercial peut aussi créer directement un `CLIENT`. Le statut se change ensuite uniquement par `PATCH /clients/{id}/statut`.
 8. **Le second clic** sur « Je suis intéressé » répond **409** « Vous avez déjà répondu », comme un devis déjà traité ; l'interface affiche un message clair, pas une erreur brute.

@@ -2,6 +2,7 @@ package com.example.customer;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -96,7 +97,7 @@ class InteractionApiTests {
     }
 
     @Test
-    void supprimerUnClientSupprimeSesContactsEtInteractions() throws Exception {
+    void unClientInactifGardeSesContactsEtInteractions() throws Exception {
         String clientId = creerClient();
         mvc.perform(post("/clients/" + clientId + "/contacts").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"nom\":\"Ben Salah\"}")).andExpect(status().isCreated());
@@ -106,10 +107,11 @@ class InteractionApiTests {
         assertThat(contacts.count()).isEqualTo(1);
         assertThat(interactions.count()).isEqualTo(1);
 
-        mvc.perform(delete("/clients/" + clientId)).andExpect(status().isNoContent());
+        mvc.perform(patch("/clients/" + clientId + "/statut").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"statut\":\"INACTIF\"}")).andExpect(status().isOk());
         em.flush();
         em.clear();
-        assertThat(contacts.count()).isZero();
-        assertThat(interactions.count()).isZero();
+        assertThat(contacts.count()).isEqualTo(1);
+        assertThat(interactions.count()).isEqualTo(1);
     }
 }

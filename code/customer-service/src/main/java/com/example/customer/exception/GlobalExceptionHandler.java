@@ -49,6 +49,12 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, "Conflit de données, veuillez réessayer");
     }
 
+    // Méthode absente (par exemple DELETE /clients/{id}, retirée) : 405 au format d'erreur du contrat
+    @ExceptionHandler(org.springframework.web.HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethode(org.springframework.web.HttpRequestMethodNotSupportedException e) {
+        return build(HttpStatus.METHOD_NOT_ALLOWED, "Méthode non disponible sur cette route");
+    }
+
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String message) {
         return ResponseEntity.status(status).body(new ErrorResponse(status.value(), message, Instant.now()));
     }

@@ -81,10 +81,6 @@ public class ClientService {
         return ClientReponse.de(c);
     }
 
-    public void supprimer(UUID id) {
-        clients.delete(trouver(id));
-    }
-
     @Transactional(readOnly = true)
     public PageResponse<ClientReponse> rechercher(TypeClient type, StatutClient statut, UUID categorieId,
                                                   String q, UUID campagneSourceId, int page, int taille) {

@@ -60,7 +60,6 @@ La colonne « Rôles » est le contrat : elle est **appliquée à l'étape E3** 
 | GET | `/clients/destinataires` | ADMIN, COMMERCIAL, MARKETING, RESPONSABLE | 200 | 400, 401, 403, 404 | Liste réduite des clients d'une catégorie (pour Campaign) |
 | GET | `/clients/{id}` | ADMIN, COMMERCIAL, MARKETING, RESPONSABLE | 200 | 400, 401, 403, 404 | Consulter une fiche |
 | PUT | `/clients/{id}` | ADMIN, COMMERCIAL | 200 | 400, 401, 403, 404, 409, 422 | Modifier une fiche (sans le statut) |
-| DELETE | `/clients/{id}` | ADMIN | 204 | 400, 401, 403, 404 | Supprimer un client (en usage normal : passer en INACTIF) |
 | PATCH | `/clients/{id}/statut` | ADMIN, COMMERCIAL | 200 | 400, 401, 403, 404, 422 | Changer le statut (décision du commercial) |
 
 ### Objets échangés

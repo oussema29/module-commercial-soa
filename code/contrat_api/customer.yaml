@@ -236,27 +236,6 @@ paths:
           $ref: '#/components/responses/E409'
         '422':
           $ref: '#/components/responses/E422'
-    delete:
-      summary: 'Supprimer un client (en usage normal : passer en INACTIF)'
-      operationId: delete__clients_id
-      x-roles:
-      - ADMIN
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema: *id003
-      responses:
-        '204':
-          description: Succès, sans contenu
-        '400':
-          $ref: '#/components/responses/E400'
-        '401':
-          $ref: '#/components/responses/E401'
-        '403':
-          $ref: '#/components/responses/E403'
-        '404':
-          $ref: '#/components/responses/E404'
   /clients/{id}/statut:
     patch:
       summary: Changer le statut (décision du commercial)

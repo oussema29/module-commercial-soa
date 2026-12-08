@@ -101,7 +101,6 @@ public class SecurityConfig {
         a.requestMatchers(HttpMethod.GET, "/clients/destinataires").hasAnyRole("ADMIN", "COMMERCIAL", "MARKETING", "RESPONSABLE");
         a.requestMatchers(HttpMethod.GET, "/clients/{id}").hasAnyRole("ADMIN", "COMMERCIAL", "MARKETING", "RESPONSABLE");
         a.requestMatchers(HttpMethod.PUT, "/clients/{id}").hasAnyRole("ADMIN", "COMMERCIAL");
-        a.requestMatchers(HttpMethod.DELETE, "/clients/{id}").hasAnyRole("ADMIN");
         a.requestMatchers(HttpMethod.PATCH, "/clients/{id}/statut").hasAnyRole("ADMIN", "COMMERCIAL");
         a.requestMatchers(HttpMethod.GET, "/clients/{id}/contacts").hasAnyRole("ADMIN", "COMMERCIAL", "RESPONSABLE");
         a.requestMatchers(HttpMethod.POST, "/clients/{id}/contacts").hasAnyRole("ADMIN", "COMMERCIAL");

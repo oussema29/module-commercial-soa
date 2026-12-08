@@ -84,9 +84,9 @@ class SecuriteJwtTests {
         // la liste réduite des destinataires est ouverte aux quatre rôles : MARKETING passe (404 = catégorie inconnue, pas 403)
         mvc.perform(get("/clients/destinataires?categorieId=" + UUID.randomUUID()).header("Authorization", jeton("MARKETING")))
                 .andExpect(status().isNotFound());
-        // la suppression d'un client est réservée à l'administrateur
-        mvc.perform(delete("/clients/" + UUID.randomUUID()).header("Authorization", jeton("COMMERCIAL"))).andExpect(status().isForbidden());
-        mvc.perform(delete("/clients/" + UUID.randomUUID()).header("Authorization", jeton("ADMIN"))).andExpect(status().isNotFound());
+        // la suppression d'une catégorie est réservée à l'administrateur (aucun rôle ne supprime un client)
+        mvc.perform(delete("/categories/" + UUID.randomUUID()).header("Authorization", jeton("COMMERCIAL"))).andExpect(status().isForbidden());
+        mvc.perform(delete("/categories/" + UUID.randomUUID()).header("Authorization", jeton("ADMIN"))).andExpect(status().isNotFound());
         // le responsable consulte tout mais ne modifie rien
         mvc.perform(post("/clients").header("Authorization", jeton("RESPONSABLE")).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"ENTREPRISE\",\"nom\":\"X\",\"email\":\"x@x.tn\"}"))

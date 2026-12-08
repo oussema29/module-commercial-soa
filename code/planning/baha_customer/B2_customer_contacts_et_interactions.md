@@ -131,7 +131,7 @@ La colonne « Rôles » est le contrat : elle est **appliquée à l'étape E3** 
    - `POST /clients/{id}/contacts` avec `{"nom": "Ben Salah", "prenom": "Karim", "fonction": "Directeur", "email": "karim@atlas.tn"}` → 201.
    - `POST /clients/{id}/interactions` avec `{"type": "APPEL", "date": "2026-11-18T10:00:00Z", "description": "Premier appel de présentation"}` → 201, avec `auteurId` rempli.
    - `GET /clients/{id}/interactions` → l'interaction apparaît.
-3. `DELETE /clients/{id}` puis `GET /clients/{id}/contacts` → 404.
+3. `PATCH /clients/{id}/statut` à `INACTIF` puis `GET /clients/{id}/contacts` → les contacts sont toujours là (un client ne se supprime pas).
 
 ## 10. Livraison
 

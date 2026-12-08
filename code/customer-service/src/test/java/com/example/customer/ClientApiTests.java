@@ -180,11 +180,15 @@ class ClientApiTests {
     }
 
     @Test
-    void consulterSupprimerEtIdentifiantMalForme() throws Exception {
+    void consulterSansSuppressionEtIdentifiantMalForme() throws Exception {
         String id = creerClient("Atlas", "a@atlas.tn", null, null);
         mvc.perform(get("/clients/" + id)).andExpect(status().isOk());
-        mvc.perform(delete("/clients/" + id)).andExpect(status().isNoContent());
-        mvc.perform(get("/clients/" + id)).andExpect(status().isNotFound());
+        // un client ne se supprime pas : il passe en INACTIF et garde son historique
+        mvc.perform(delete("/clients/" + id))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.code").value(405));
+        mvc.perform(get("/clients/" + id)).andExpect(status().isOk());
+        mvc.perform(get("/clients/" + java.util.UUID.randomUUID())).andExpect(status().isNotFound());
         mvc.perform(get("/clients/pas-un-uuid")).andExpect(status().isBadRequest());
     }
 }
