@@ -965,8 +965,8 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: Branché en dernier. En développement, le composant « contexte utilisateur » fournit un utilisateur
-        et un rôle par défaut.
+      description: Exigé en mode jwt (rôle dans le champ role, identifiant dans sub ; 401 sans jeton, 403 si le rôle
+        n'est pas autorisé). En mode none (développement), aucune vérification et un utilisateur par défaut.
   responses:
     E400:
       description: Requête mal formée

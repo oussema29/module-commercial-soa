@@ -141,7 +141,7 @@ La colonne « Rôles » est le contrat : elle est **appliquée à l'étape E3** 
 - **Création** : statut `PROSPECT` si le corps n'en donne pas ; `CLIENT` est aussi accepté. Si `categorieId` est donné, la catégorie doit exister (sinon 404).
 - **Modification** (`PUT`) : ne change **jamais** le statut (route dédiée) ni `campagneSourceId`.
 - **Statut** (`PATCH /clients/{id}/statut`) : décision du commercial ; le contrat ne limite pas les transitions (PROSPECT → CLIENT → INACTIF, et retour possible). Valeur inconnue → 400 (JSON illisible) ; `statut` absent → 422. Le passage de PROSPECT à CLIENT n'est **jamais automatique**.
-- **Suppression d'un client** : ADMIN seulement, 204 ; en usage normal on met le client INACTIF.
+- **Pas de suppression d'un client** : la route `DELETE /clients/{id}` n'existe pas (405) ; un client qu'on ne suit plus passe en INACTIF et garde son historique.
 - **Catégorie** : `nom` obligatoire (422 sinon) ; `DELETE` → 409 si au moins un client l'utilise.
 - **Recherche** (`GET /clients`) : filtres facultatifs `type`, `statut`, `categorieId`, `campagneSourceId` (clients venus d'une campagne) et `q` (texte cherché dans nom, prénom et email, sans tenir compte de la casse) ; réponse paginée `{contenu, page, taille, total}`, taille 20 par défaut, 100 au maximum.
 - **Destinataires** (`GET /clients/destinataires?categorieId=`) : seulement les clients de **statut CLIENT** de la catégorie ; chaque élément ne contient que `id`, `nom`, `email` ; paginée ; 404 si la catégorie n'existe pas ; liste vide si elle existe sans client.

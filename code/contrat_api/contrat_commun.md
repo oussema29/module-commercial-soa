@@ -52,7 +52,7 @@ Certaines listes courtes (contacts d'un client, catégories, taxes, canaux, publ
 
 ## 4. Identité et rôles
 
-- Le service lit l'utilisateur courant dans un seul composant « contexte utilisateur ». En développement il renvoie un utilisateur et un rôle par défaut ; plus tard il lira le JWT `Authorization: Bearer ...`. Le contrat déclare donc `bearerAuth`, sans qu'il soit obligatoire pour l'instant.
+- Le service lit l'utilisateur courant dans un seul composant « contexte utilisateur » : avec un JWT `Authorization: Bearer ...`, l'identifiant est le champ `sub`. Deux modes : `jwt` (jeton exigé sur chaque route d'employé, rôle vérifié) et `none` (développement : aucune vérification, utilisateur par défaut). Le contrat déclare `bearerAuth`.
 - Quatre rôles : `ADMIN`, `COMMERCIAL`, `MARKETING`, `RESPONSABLE`. Le rôle autorisé de **chaque route** est dans l'extension `x-roles` de son opération ; un autre rôle reçoit 403. **`ADMIN` hérite de tous les droits des trois autres rôles** : il est le seul à configurer (catégories, catalogue, taxes, canaux) et peut en plus tout faire (dépannage) ; les `x-roles` le citent donc partout. `RESPONSABLE` lit tout sans rien modifier. Les routes `/public/**` portent `x-roles: [PUBLIC]` : pas d'identité, elles s'authentifient par un jeton dans l'URL.
 - Un service qui en appelle un autre **retransmet l'identité** reçue. Les routes publiques ne font aucun appel synchrone : elles publient seulement un événement.
 - `auteurId` et `creePar` viennent du contexte utilisateur et ne sont jamais saisis dans un corps de requête.

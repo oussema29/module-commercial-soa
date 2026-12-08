@@ -93,7 +93,7 @@ La colonne « Rôles » est le contrat : elle est **appliquée à l'étape E3** 
 - Un contact peut avoir un email différent de celui du client ; son email n'a **pas** de contrainte d'unicité.
 - Les listes de contacts et d'interactions renvoient directement un tableau JSON (pas de pagination, voir `contrat_commun.md`) ; les interactions sont triées de la plus récente à la plus ancienne.
 - Un client INACTIF garde ses contacts et interactions (consultables) ; la modification reste permise.
-- Supprimer un client supprime aussi ses contacts et ses interactions dans la même transaction.
+- Un client ne se supprime pas : ses contacts et ses interactions restent toujours rattachés à sa fiche.
 
 ## 5. Tâches, dans l'ordre
 
@@ -116,7 +116,7 @@ La colonne « Rôles » est le contrat : elle est **appliquée à l'étape E3** 
 - Client inconnu → 404 ; contact inconnu → 404.
 - Interaction créée avec le corps `{type, date, description}` : `auteurId` de la réponse vaut `app.default-user-id`, même si le corps en contient un.
 - Type d'interaction inconnu → 400 ; `type` ou `date` absent → 422.
-- Suppression d'un client → ses contacts et interactions disparaissent.
+- Client passé en INACTIF → ses contacts et interactions restent consultables.
 
 ## 8. Points d'attention
 
