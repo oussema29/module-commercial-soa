@@ -81,9 +81,9 @@ public class SecurityConfig {
      */
     private static void droitsDesRoutes(AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry a) {
         a.requestMatchers(HttpMethod.POST, "/clients").hasAnyRole("ADMIN", "COMMERCIAL");
-        a.requestMatchers(HttpMethod.GET, "/clients").hasAnyRole("ADMIN", "COMMERCIAL", "RESPONSABLE");
+        a.requestMatchers(HttpMethod.GET, "/clients").hasAnyRole("ADMIN", "COMMERCIAL", "MARKETING", "RESPONSABLE");
         a.requestMatchers(HttpMethod.GET, "/clients/destinataires").hasAnyRole("ADMIN", "COMMERCIAL", "MARKETING", "RESPONSABLE");
-        a.requestMatchers(HttpMethod.GET, "/clients/{id}").hasAnyRole("ADMIN", "COMMERCIAL", "RESPONSABLE");
+        a.requestMatchers(HttpMethod.GET, "/clients/{id}").hasAnyRole("ADMIN", "COMMERCIAL", "MARKETING", "RESPONSABLE");
         a.requestMatchers(HttpMethod.PUT, "/clients/{id}").hasAnyRole("ADMIN", "COMMERCIAL");
         a.requestMatchers(HttpMethod.DELETE, "/clients/{id}").hasAnyRole("ADMIN");
         a.requestMatchers(HttpMethod.PATCH, "/clients/{id}/statut").hasAnyRole("ADMIN", "COMMERCIAL");

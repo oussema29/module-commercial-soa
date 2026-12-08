@@ -67,7 +67,8 @@ class SecuriteJwtTests {
 
     @Test
     void unRoleNonAutoriseEst403AvecLeFormatDErreurDuContrat() throws Exception {
-        mvc.perform(get("/clients").header("Authorization", jeton("MARKETING")))
+        // MARKETING lit les fiches, mais pas les contacts (notes de travail du commercial)
+        mvc.perform(get("/clients/" + UUID.randomUUID() + "/contacts").header("Authorization", jeton("MARKETING")))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value(403))
                 .andExpect(jsonPath("$.message").exists());

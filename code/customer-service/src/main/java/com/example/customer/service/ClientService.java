@@ -87,7 +87,7 @@ public class ClientService {
 
     @Transactional(readOnly = true)
     public PageResponse<ClientReponse> rechercher(TypeClient type, StatutClient statut, UUID categorieId,
-                                                  String q, int page, int taille) {
+                                                  String q, UUID campagneSourceId, int page, int taille) {
         Specification<Client> spec = (root, query, cb) -> cb.conjunction();
         if (type != null) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("type"), type));
@@ -97,6 +97,9 @@ public class ClientService {
         }
         if (categorieId != null) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("categorie").get("id"), categorieId));
+        }
+        if (campagneSourceId != null) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("campagneSourceId"), campagneSourceId));
         }
         if (q != null && !q.isBlank()) {
             String motif = "%" + q.trim().toLowerCase() + "%";

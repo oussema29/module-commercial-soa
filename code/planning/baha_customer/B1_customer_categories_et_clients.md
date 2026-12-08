@@ -56,9 +56,9 @@ La colonne « Rôles » est le contrat : elle est **appliquée à l'étape E3** 
 | PUT | `/categories/{id}` | ADMIN | 200 | 400, 401, 403, 404, 422 | Modifier une catégorie |
 | DELETE | `/categories/{id}` | ADMIN | 204 | 400, 401, 403, 404, 409 | Supprimer une catégorie |
 | POST | `/clients` | ADMIN, COMMERCIAL | 201 | 400, 401, 403, 404, 409, 422 | Créer un client ou un prospect |
-| GET | `/clients` | ADMIN, COMMERCIAL, RESPONSABLE | 200 | 400, 401, 403, 404 | Lister et rechercher les clients |
+| GET | `/clients` | ADMIN, COMMERCIAL, MARKETING, RESPONSABLE | 200 | 400, 401, 403, 404 | Lister et rechercher les clients |
 | GET | `/clients/destinataires` | ADMIN, COMMERCIAL, MARKETING, RESPONSABLE | 200 | 400, 401, 403, 404 | Liste réduite des clients d'une catégorie (pour Campaign) |
-| GET | `/clients/{id}` | ADMIN, COMMERCIAL, RESPONSABLE | 200 | 400, 401, 403, 404 | Consulter une fiche |
+| GET | `/clients/{id}` | ADMIN, COMMERCIAL, MARKETING, RESPONSABLE | 200 | 400, 401, 403, 404 | Consulter une fiche |
 | PUT | `/clients/{id}` | ADMIN, COMMERCIAL | 200 | 400, 401, 403, 404, 409, 422 | Modifier une fiche (sans le statut) |
 | DELETE | `/clients/{id}` | ADMIN | 204 | 400, 401, 403, 404 | Supprimer un client (en usage normal : passer en INACTIF) |
 | PATCH | `/clients/{id}/statut` | ADMIN, COMMERCIAL | 200 | 400, 401, 403, 404, 422 | Changer le statut (décision du commercial) |
@@ -144,7 +144,7 @@ La colonne « Rôles » est le contrat : elle est **appliquée à l'étape E3** 
 - **Statut** (`PATCH /clients/{id}/statut`) : décision du commercial ; le contrat ne limite pas les transitions (PROSPECT → CLIENT → INACTIF, et retour possible). Valeur inconnue → 400 (JSON illisible) ; `statut` absent → 422. Le passage de PROSPECT à CLIENT n'est **jamais automatique**.
 - **Suppression d'un client** : ADMIN seulement, 204 ; en usage normal on met le client INACTIF.
 - **Catégorie** : `nom` obligatoire (422 sinon) ; `DELETE` → 409 si au moins un client l'utilise.
-- **Recherche** (`GET /clients`) : filtres facultatifs `type`, `statut`, `categorieId` et `q` (texte cherché dans nom, prénom et email, sans tenir compte de la casse) ; réponse paginée `{contenu, page, taille, total}`, taille 20 par défaut, 100 au maximum.
+- **Recherche** (`GET /clients`) : filtres facultatifs `type`, `statut`, `categorieId`, `campagneSourceId` (clients venus d'une campagne) et `q` (texte cherché dans nom, prénom et email, sans tenir compte de la casse) ; réponse paginée `{contenu, page, taille, total}`, taille 20 par défaut, 100 au maximum.
 - **Destinataires** (`GET /clients/destinataires?categorieId=`) : seulement les clients de **statut CLIENT** de la catégorie ; chaque élément ne contient que `id`, `nom`, `email` ; paginée ; 404 si la catégorie n'existe pas ; liste vide si elle existe sans client.
 
 ## 5. Tâches, dans l'ordre
@@ -179,7 +179,8 @@ La colonne « Rôles » est le contrat : elle est **appliquée à l'étape E3** 
 ## 8. Points d'attention
 
 - L'unicité de l'email doit être garantie **aussi par la base** (contrainte unique sur `emailNormalise`), pas seulement par un test dans le service : deux requêtes simultanées pourraient passer le test. Attraper la violation de contrainte et la convertir en 409.
-- `GET /clients/destinataires` est la **seule** route lue par Campaign : elle ne doit rien exposer d'autre (pas de téléphone, ni d'adresse). C'est ce qui permet au marketing de lancer une campagne sans lire les fiches.
+- `GET /clients/destinataires` est la **seule** route lue par le service Campaign au lancement : elle ne doit rien exposer d'autre (pas de téléphone, ni d'adresse).
+- MARKETING **lit** les fiches (`GET /clients`, `GET /clients/{id}`) pour suivre les prospects de ses campagnes (`campagneSourceId`), mais ne les modifie pas et ne lit ni les contacts ni les interactions : le commercial reste seul responsable de la fiche.
 - `GET /clients/{id}` est lue par Quotation : elle doit renvoyer le statut (Quotation refuse les clients INACTIF).
 - Le contrôle de la catégorie citée par un public de campagne (Campaign) viendra plus tard : il utilisera `GET /categories`.
 - Pagination : refuser `taille` supérieure à 100 en la ramenant à 100, ou en répondant 400 ; choisir une des deux et l'écrire dans le test.

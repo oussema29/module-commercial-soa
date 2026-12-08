@@ -46,9 +46,10 @@ public class ClientController {
             @RequestParam(required = false) StatutClient statut,
             @RequestParam(required = false) UUID categorieId,
             @RequestParam(required = false) String q,
+            @RequestParam(required = false) UUID campagneSourceId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int taille) {
-        return service.rechercher(type, statut, categorieId, q, page, taille);
+        return service.rechercher(type, statut, categorieId, q, campagneSourceId, page, taille);
     }
 
     @GetMapping("/destinataires")

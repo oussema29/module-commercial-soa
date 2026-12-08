@@ -43,10 +43,11 @@ paths:
     get:
       summary: Lister et rechercher les clients
       operationId: get__clients
-      description: Réservé aux rôles qui lisent les fiches. Campaign utilise /clients/destinataires, pas cette route.
-      x-roles: &id004
+      description: Réservé aux rôles qui lisent les fiches. MARKETING lit les fiches (lecture seule) pour suivre les prospects de ses campagnes (filtre campagneSourceId). Campaign utilise /clients/destinataires au lancement.
+      x-roles: &id007
       - ADMIN
       - COMMERCIAL
+      - MARKETING
       - RESPONSABLE
       parameters:
       - &id001
@@ -89,6 +90,12 @@ paths:
         schema:
           type: string
         description: Recherche sur nom, prénom, email
+      - name: campagneSourceId
+        in: query
+        schema:
+          type: string
+          format: uuid
+        description: Clients venus de cette campagne (source fixée à la création)
       responses:
         '200':
           description: Succès
@@ -174,7 +181,7 @@ paths:
       summary: Consulter une fiche
       operationId: get__clients_id
       description: Utilisée par Quotation avant de créer un devis (statut INACTIF visible dans la réponse).
-      x-roles: *id004
+      x-roles: *id007
       parameters:
       - name: id
         in: path
@@ -287,7 +294,10 @@ paths:
     get:
       summary: Lister les contacts d'un client
       operationId: get__clients_id_contacts
-      x-roles: *id004
+      x-roles: &id004
+      - ADMIN
+      - COMMERCIAL
+      - RESPONSABLE
       parameters:
       - name: id
         in: path

@@ -60,7 +60,7 @@ Aucune route dans cette étape.
 
 - Sans jeton → 401 avec le corps `{code: 401, ...}` ; jeton signé avec un autre secret, expiré ou mal formé → 401.
 - **Matrice complète** : pour chaque route et chacun des quatre rôles, un rôle autorisé n'est jamais refusé (ni 401 ni 403) et un rôle non autorisé reçoit 403 ; chaque route protégée sans jeton → 401 ; chaque route publique sans jeton → jamais 401 ni 403.
-- Exemples : `COMMERCIAL` ne peut pas `DELETE /clients/{id}` ; `MARKETING` peut `GET /clients/destinataires` mais pas `GET /clients` ; `RESPONSABLE` lit mais ne crée rien ; `COMMERCIAL` consulte les campagnes mais ne les crée pas.
+- Exemples : `COMMERCIAL` ne peut pas `DELETE /clients/{id}` ; `MARKETING` lit les fiches (`GET /clients`) mais ni les contacts ni les interactions, et ne modifie aucune fiche ; `RESPONSABLE` lit mais ne crée rien ; `COMMERCIAL` consulte les campagnes mais ne les crée pas.
 - `auteurId` d'une interaction, `creePar` d'un devis et d'une campagne = `sub` du jeton.
 - Le mode `none` reste celui des autres tests : ils passent sans jeton.
 

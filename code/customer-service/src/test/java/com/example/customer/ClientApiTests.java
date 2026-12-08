@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.customer.messaging.ProspectGenereEvent;
+import com.example.customer.service.ProspectService;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +28,8 @@ class ClientApiTests {
 
     @Autowired
     MockMvc mvc;
+    @Autowired
+    ProspectService prospects;
 
     private String creerCategorie(String nom) throws Exception {
         String json = mvc.perform(post("/categories").contentType(MediaType.APPLICATION_JSON)
@@ -109,6 +113,22 @@ class ClientApiTests {
         mvc.perform(patch("/clients/" + id + "/statut").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"statut\":\"INCONNU\"}"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void filtreParCampagneSource() throws Exception {
+        java.util.UUID campagne = java.util.UUID.randomUUID();
+        prospects.traiter(new ProspectGenereEvent(java.util.UUID.randomUUID(), "ProspectGenere", java.time.Instant.now(),
+                campagne, "PARTICULIER", "Venu de la campagne", null, "venu@x.tn", null));
+        creerClient("Saisi a la main", "main@x.tn", null, null);
+
+        mvc.perform(get("/clients?campagneSourceId=" + campagne))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.contenu[0].email").value("venu@x.tn"))
+                .andExpect(jsonPath("$.contenu[0].campagneSourceId").value(campagne.toString()));
+        mvc.perform(get("/clients?campagneSourceId=" + java.util.UUID.randomUUID()))
+                .andExpect(jsonPath("$.total").value(0));
     }
 
     @Test

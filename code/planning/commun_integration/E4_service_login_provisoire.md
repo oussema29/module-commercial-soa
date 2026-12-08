@@ -80,7 +80,7 @@ Aucune route dans cette étape.
 1. `mvn clean test` dans `auth-service` : 7 tests au vert.
 2. `SECURITY_MODE=jwt JWT_SECRET=<32 caractères au moins> docker compose --profile services up -d --build`.
 3. `curl -X POST localhost:8084/login -H "Content-Type: application/json" -d '{"email":"marketing@exemple.tn","motDePasse":"marketing-demo-1"}'` → un jeton, rôle MARKETING. Avec un mauvais mot de passe → 401 « Identifiants invalides ».
-4. Avec ce jeton : `GET localhost:8083/campagnes` → 200 ; `GET localhost:8081/clients` → 403 (le marketing ne lit pas les fiches clients) ; sans jeton → 401.
+4. Avec ce jeton : `GET localhost:8083/campagnes` → 200 ; `GET localhost:8081/clients` → 200 (le marketing lit les fiches) ; `POST localhost:8081/clients` → 403 (il ne les modifie pas) ; sans jeton → 401.
 5. `python scenarios/scenario_complet.py --log-campaign docker:campaign-service --log-quotation docker:quotation-service --auth-url http://localhost:8084` → toutes les vérifications correctes.
 
 ## 10. Livraison
