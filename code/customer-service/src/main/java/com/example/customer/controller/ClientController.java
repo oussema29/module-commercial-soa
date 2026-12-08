@@ -4,11 +4,13 @@ import com.example.customer.dto.ChangementStatut;
 import com.example.customer.dto.ClientCreation;
 import com.example.customer.dto.ClientModification;
 import com.example.customer.dto.ClientReponse;
+import com.example.customer.dto.ClientStatistiques;
 import com.example.customer.dto.Destinataire;
 import com.example.customer.dto.PageResponse;
 import com.example.customer.entity.StatutClient;
 import com.example.customer.entity.TypeClient;
 import com.example.customer.service.ClientService;
+import com.example.customer.service.StatistiquesClientService;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -28,9 +30,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class ClientController {
 
     private final ClientService service;
+    private final StatistiquesClientService statistiques;
 
-    public ClientController(ClientService service) {
+    public ClientController(ClientService service, StatistiquesClientService statistiques) {
         this.service = service;
+        this.statistiques = statistiques;
     }
 
     @PostMapping
@@ -57,6 +61,12 @@ public class ClientController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int taille) {
         return service.destinataires(categorieId, page, taille);
+    }
+
+    /** Chiffres des tableaux de bord (par statut, type, catégorie, campagne d'origine). */
+    @GetMapping("/statistiques")
+    public ClientStatistiques statistiques() {
+        return statistiques.calculer();
     }
 
     @GetMapping("/{id}")

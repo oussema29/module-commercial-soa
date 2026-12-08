@@ -113,6 +113,63 @@ paths:
           $ref: '#/components/responses/E403'
         '404':
           $ref: '#/components/responses/E404'
+  /devis/statistiques:
+    get:
+      summary: Chiffres des devis (tableaux de bord)
+      operationId: get__devis_statistiques
+      description: Calculés par la base, sans pagination. Chaque statut est présent, même à 0. Les montants valent 0
+        quand aucun devis n'a ce statut. tauxAcceptation = acceptés / (acceptés + refusés + expirés), en ratio
+        (0.750 = 75 %), null tant qu'aucun devis n'a reçu de réponse.
+      x-roles:
+      - ADMIN
+      - COMMERCIAL
+      - RESPONSABLE
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                  parStatut:
+                    type: object
+                    properties:
+                      BROUILLON:
+                        type: integer
+                      ENVOYE:
+                        type: integer
+                      ACCEPTE:
+                        type: integer
+                      REFUSE:
+                        type: integer
+                      EXPIRE:
+                        type: integer
+                      ANNULE:
+                        type: integer
+                  montantHTAccepte:
+                    type: number
+                  montantTTCAccepte:
+                    type: number
+                  montantTTCEnAttente:
+                    type: number
+                    description: Somme TTC des devis ENVOYE
+                  tauxAcceptation:
+                    type: number
+                    nullable: true
+              example:
+                total: 8
+                parStatut: {BROUILLON: 1, ENVOYE: 3, ACCEPTE: 3, REFUSE: 1, EXPIRE: 0, ANNULE: 0}
+                montantHTAccepte: 30160.0
+                montantTTCAccepte: 35890.4
+                montantTTCEnAttente: 15767.5
+                tauxAcceptation: 0.75
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
   /devis/{id}:
     get:
       summary: Consulter un devis

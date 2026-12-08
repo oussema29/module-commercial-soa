@@ -94,6 +94,147 @@ paths:
           $ref: '#/components/responses/E403'
         '404':
           $ref: '#/components/responses/E404'
+  /campagnes/statistiques:
+    get:
+      summary: Nombre de campagnes par statut (tableaux de bord)
+      operationId: get__campagnes_statistiques
+      description: Chaque statut est présent, même à 0.
+      x-roles:
+      - ADMIN
+      - COMMERCIAL
+      - MARKETING
+      - RESPONSABLE
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                  parStatut:
+                    type: object
+                    properties:
+                      BROUILLON:
+                        type: integer
+                      ACTIVE:
+                        type: integer
+                      SUSPENDUE:
+                        type: integer
+                      TERMINEE:
+                        type: integer
+              example:
+                total: 4
+                parStatut: {BROUILLON: 1, ACTIVE: 1, SUSPENDUE: 1, TERMINEE: 1}
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /campagnes/performances:
+    get:
+      summary: Performance de toutes les campagnes (tableau de bord)
+      operationId: get__campagnes_performances
+      description: Une ligne par campagne, dans l'ordre de GET /campagnes, avec les mêmes champs que
+        GET /campagnes/{id}/performance plus nom et statut. totaux couvre TOUTES les campagnes, pas seulement la
+        page ; un budget non défini y compte pour 0. cpc et roi sont calculés à la lecture (null si impossible).
+      x-roles:
+      - ADMIN
+      - MARKETING
+      - RESPONSABLE
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 0
+      - name: taille
+        in: query
+        schema:
+          type: integer
+          default: 20
+          maximum: 100
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  contenu:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        campagneId:
+                          type: string
+                          format: uuid
+                        nom:
+                          type: string
+                        statut:
+                          type: string
+                          enum: [BROUILLON, ACTIVE, SUSPENDUE, TERMINEE]
+                        montantPrevu:
+                          type: number
+                          nullable: true
+                        montantDepense:
+                          type: number
+                        impressions:
+                          type: integer
+                        clics:
+                          type: integer
+                        prospectsGeneres:
+                          type: integer
+                        clientsInteresses:
+                          type: integer
+                        devisAcceptes:
+                          type: integer
+                        chiffreAffairesAttribue:
+                          type: number
+                        cpc:
+                          type: number
+                          nullable: true
+                        roi:
+                          type: number
+                          nullable: true
+                  page:
+                    type: integer
+                  taille:
+                    type: integer
+                  total:
+                    type: integer
+                  totaux:
+                    type: object
+                    properties:
+                      montantPrevu:
+                        type: number
+                        nullable: true
+                      montantDepense:
+                        type: number
+                      impressions:
+                        type: integer
+                      clics:
+                        type: integer
+                      prospectsGeneres:
+                        type: integer
+                      clientsInteresses:
+                        type: integer
+                      devisAcceptes:
+                        type: integer
+                      chiffreAffairesAttribue:
+                        type: number
+                      cpc:
+                        type: number
+                        nullable: true
+                      roi:
+                        type: number
+                        nullable: true
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
   /campagnes/{id}:
     get:
       summary: Consulter une campagne

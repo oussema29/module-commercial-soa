@@ -27,4 +27,6 @@ public interface InvitationRepository extends JpaRepository<InvitationClient, UU
     Page<InvitationClient> findByCampagneIdAndRepondueLeIsNotNull(UUID campagneId, Pageable pageable);
 
     long countByCampagneIdAndRepondueLeIsNotNull(UUID campagneId);
+
+    long countByRepondueLeIsNotNull();
 }

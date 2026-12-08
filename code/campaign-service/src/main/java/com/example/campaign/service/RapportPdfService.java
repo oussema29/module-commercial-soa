@@ -37,7 +37,7 @@ public class RapportPdfService {
             pdf.add(new Paragraph("Montant dépensé : " + valeur(p.montantDepense())));
             pdf.add(new Paragraph("Impressions : " + p.impressions()));
             pdf.add(new Paragraph("Clics : " + p.clics()));
-            pdf.add(new Paragraph("Prospects générés : " + p.prospectsGeneres()));
+            pdf.add(new Paragraph("Formulaires reçus : " + p.prospectsGeneres()));
             pdf.add(new Paragraph("Clients intéressés : " + p.clientsInteresses()));
             pdf.add(new Paragraph("Devis acceptés : " + p.devisAcceptes()));
             pdf.add(new Paragraph("Chiffre d'affaires attribué : " + valeur(p.chiffreAffairesAttribue())));

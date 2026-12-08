@@ -98,6 +98,8 @@ public class SecurityConfig {
     private static void droitsDesRoutes(AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry a) {
         a.requestMatchers(HttpMethod.POST, "/devis").hasAnyRole("COMMERCIAL");
         a.requestMatchers(HttpMethod.GET, "/devis").hasAnyRole("COMMERCIAL", "RESPONSABLE");
+        // Avant /devis/{id}, sinon « statistiques » serait lu comme un identifiant
+        a.requestMatchers(HttpMethod.GET, "/devis/statistiques").hasAnyRole("COMMERCIAL", "RESPONSABLE");
         a.requestMatchers(HttpMethod.GET, "/devis/{id}").hasAnyRole("COMMERCIAL", "RESPONSABLE");
         a.requestMatchers(HttpMethod.PUT, "/devis/{id}").hasAnyRole("COMMERCIAL");
         a.requestMatchers(HttpMethod.POST, "/devis/{id}/lignes").hasAnyRole("COMMERCIAL");

@@ -35,6 +35,7 @@ class MatriceRolesTests {
         {"POST", "/clients", "ADMIN,COMMERCIAL"},
         {"GET", "/clients", "ADMIN,COMMERCIAL,MARKETING,RESPONSABLE"},
         {"GET", "/clients/destinataires", "ADMIN,COMMERCIAL,MARKETING,RESPONSABLE"},
+        {"GET", "/clients/statistiques", "ADMIN,COMMERCIAL,MARKETING,RESPONSABLE"},
         {"GET", "/clients/00000000-0000-0000-0000-000000000042", "ADMIN,COMMERCIAL,MARKETING,RESPONSABLE"},
         {"PUT", "/clients/00000000-0000-0000-0000-000000000042", "ADMIN,COMMERCIAL"},
         {"PATCH", "/clients/00000000-0000-0000-0000-000000000042/statut", "ADMIN,COMMERCIAL"},

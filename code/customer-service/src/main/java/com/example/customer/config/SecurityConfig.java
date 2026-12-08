@@ -99,6 +99,8 @@ public class SecurityConfig {
         a.requestMatchers(HttpMethod.POST, "/clients").hasAnyRole("ADMIN", "COMMERCIAL");
         a.requestMatchers(HttpMethod.GET, "/clients").hasAnyRole("ADMIN", "COMMERCIAL", "MARKETING", "RESPONSABLE");
         a.requestMatchers(HttpMethod.GET, "/clients/destinataires").hasAnyRole("ADMIN", "COMMERCIAL", "MARKETING", "RESPONSABLE");
+        // Avant /clients/{id}, sinon « statistiques » serait lu comme un identifiant
+        a.requestMatchers(HttpMethod.GET, "/clients/statistiques").hasAnyRole("ADMIN", "COMMERCIAL", "MARKETING", "RESPONSABLE");
         a.requestMatchers(HttpMethod.GET, "/clients/{id}").hasAnyRole("ADMIN", "COMMERCIAL", "MARKETING", "RESPONSABLE");
         a.requestMatchers(HttpMethod.PUT, "/clients/{id}").hasAnyRole("ADMIN", "COMMERCIAL");
         a.requestMatchers(HttpMethod.PATCH, "/clients/{id}/statut").hasAnyRole("ADMIN", "COMMERCIAL");

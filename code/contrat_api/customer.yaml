@@ -176,6 +176,85 @@ paths:
           $ref: '#/components/responses/E403'
         '404':
           $ref: '#/components/responses/E404'
+  /clients/statistiques:
+    get:
+      summary: Chiffres des fiches clients (tableaux de bord)
+      operationId: get__clients_statistiques
+      description: Calculés par la base, sans pagination. Chaque statut et chaque type sont présents, même à 0 ;
+        toutes les catégories sont listées (triées par nom), même sans client. venusDeCampagnes et parCampagneSource
+        comptent les fiches réellement créées depuis un formulaire de campagne (campagneSourceId rempli), le même
+        nombre que GET /clients?campagneSourceId=.
+      x-roles:
+      - ADMIN
+      - COMMERCIAL
+      - MARKETING
+      - RESPONSABLE
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                  parStatut:
+                    type: object
+                    properties:
+                      PROSPECT:
+                        type: integer
+                      CLIENT:
+                        type: integer
+                      INACTIF:
+                        type: integer
+                  parType:
+                    type: object
+                    properties:
+                      PARTICULIER:
+                        type: integer
+                      ENTREPRISE:
+                        type: integer
+                  parCategorie:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        categorieId:
+                          type: string
+                          format: uuid
+                        nom:
+                          type: string
+                        total:
+                          type: integer
+                  sansCategorie:
+                    type: integer
+                  venusDeCampagnes:
+                    type: integer
+                  parCampagneSource:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        campagneId:
+                          type: string
+                          format: uuid
+                        total:
+                          type: integer
+              example:
+                total: 10
+                parStatut: {PROSPECT: 4, CLIENT: 5, INACTIF: 1}
+                parType: {PARTICULIER: 5, ENTREPRISE: 5}
+                parCategorie:
+                - {categorieId: 6f1c2b2e-0000-4000-8000-000000000001, nom: Entreprises PME, total: 3}
+                sansCategorie: 4
+                venusDeCampagnes: 6
+                parCampagneSource:
+                - {campagneId: 9a7d1c40-0000-4000-8000-000000000001, total: 3}
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
   /clients/{id}:
     get:
       summary: Consulter une fiche

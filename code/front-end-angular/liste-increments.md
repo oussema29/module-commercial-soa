@@ -6,7 +6,7 @@ Les incréments 1 à 4 forment la **version consultation** (lecture seule) ; la 
 
 | # | Incrément | Statut | Ce qu'on peut montrer |
 |---|---|---|---|
-| 1 | Socle : routes de statistiques (back), connexion, rôles, menu par rôle, accueil par rôle, listes et référentiels | À faire | Chaque rôle voit son espace, avec de vrais chiffres |
+| 1 | Socle : routes de statistiques (back), connexion, rôles, menu par rôle, accueil par rôle, listes et référentiels | Fait | Chaque rôle voit son espace, avec de vrais chiffres |
 | 2 | Tableaux de bord : répartitions, performance des campagnes, recherche, filtres, pagination | À faire | Le pilotage chiffré |
 | 3 | Fiches : client, devis (avec PDF), campagne (performance, réponses, prospects, invitations, devis liés) | À faire | La consultation complète, d'une liste à une fiche |
 | 4 | Finition : petit écran, Docker, tests, mode d'emploi, vérification en mode JWT | À faire | L'application à présenter (lecture seule) |

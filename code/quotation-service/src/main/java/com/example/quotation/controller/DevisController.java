@@ -3,11 +3,13 @@ package com.example.quotation.controller;
 import com.example.quotation.dto.DevisCreation;
 import com.example.quotation.dto.DevisModification;
 import com.example.quotation.dto.DevisReponse;
+import com.example.quotation.dto.DevisStatistiques;
 import com.example.quotation.dto.LigneModification;
 import com.example.quotation.dto.LigneSaisie;
 import com.example.quotation.dto.PageResponse;
 import com.example.quotation.entity.StatutDevis;
 import com.example.quotation.service.DevisService;
+import com.example.quotation.service.StatistiquesDevisService;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -27,9 +29,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class DevisController {
 
     private final DevisService service;
+    private final StatistiquesDevisService statistiques;
 
-    public DevisController(DevisService service) {
+    public DevisController(DevisService service, StatistiquesDevisService statistiques) {
         this.service = service;
+        this.statistiques = statistiques;
     }
 
     @PostMapping
@@ -46,6 +50,12 @@ public class DevisController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int taille) {
         return service.lister(clientId, statut, campagneId, page, taille);
+    }
+
+    /** Chiffres des tableaux de bord : nombre par statut, montants acceptés et en attente, taux d'acceptation. */
+    @GetMapping("/statistiques")
+    public DevisStatistiques statistiques() {
+        return statistiques.calculer();
     }
 
     @GetMapping("/{id}")

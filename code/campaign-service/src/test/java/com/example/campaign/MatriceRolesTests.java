@@ -34,6 +34,8 @@ class MatriceRolesTests {
     static final String[][] ROUTES = {
         {"POST", "/campagnes", "ADMIN,MARKETING"},
         {"GET", "/campagnes", "ADMIN,COMMERCIAL,MARKETING,RESPONSABLE"},
+        {"GET", "/campagnes/statistiques", "ADMIN,COMMERCIAL,MARKETING,RESPONSABLE"},
+        {"GET", "/campagnes/performances", "ADMIN,MARKETING,RESPONSABLE"},
         {"GET", "/campagnes/00000000-0000-0000-0000-000000000042", "ADMIN,COMMERCIAL,MARKETING,RESPONSABLE"},
         {"PUT", "/campagnes/00000000-0000-0000-0000-000000000042", "ADMIN,MARKETING"},
         {"DELETE", "/campagnes/00000000-0000-0000-0000-000000000042", "ADMIN,MARKETING"},
