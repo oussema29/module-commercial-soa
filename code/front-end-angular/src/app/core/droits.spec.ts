@@ -1,5 +1,5 @@
 import { LIBELLE_ROLE, droitsDe } from './droits';
-import { montant, pourcentage } from './format';
+import { dateFr, montant, pourcentage } from './format';
 
 describe('droits de lecture par rôle (recopiés des SecurityConfig)', () => {
   it('COMMERCIAL : devis, contacts, taxes ; ni performance ni canaux', () => {
@@ -38,5 +38,14 @@ describe('formats affichés', () => {
     expect(pourcentage(0.75)).toBe('75 %');
     expect(pourcentage(-1)).toBe('−100 %');
     expect(pourcentage(null)).toBe('—');
+  });
+
+  it('date : une date seule telle quelle ; un instant ramené au jour local', () => {
+    expect(dateFr('2026-12-08')).toBe('08/12/2026');
+    const instant = '2026-12-08T23:30:00Z';
+    const local = new Date(instant);
+    const attendu = `${String(local.getDate()).padStart(2, '0')}/${String(local.getMonth() + 1).padStart(2, '0')}/${local.getFullYear()}`;
+    expect(dateFr(instant)).toBe(attendu);
+    expect(dateFr(null)).toBe('—');
   });
 });

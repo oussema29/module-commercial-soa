@@ -22,10 +22,20 @@ export function pourcentage(v: number | null | undefined): string {
   return `${p < 0 ? '−' : ''}${Math.abs(p)} %`;
 }
 
-/** Date ISO (2026-12-08 ou instant) en jj/mm/aaaa. */
+/**
+ * Date ISO en jj/mm/aaaa. Une date seule (2026-12-08) est affichée telle quelle ; un instant (2026-12-08T23:30:00Z)
+ * est d'abord ramené à l'heure locale : à Tunis, 23 h 30 UTC, c'est déjà le lendemain.
+ */
 export function dateFr(v: string | null | undefined): string {
   if (!v) {
     return '—';
+  }
+  if (v.length > 10) {
+    const d = new Date(v);
+    if (!isNaN(d.getTime())) {
+      const deux = (n: number) => String(n).padStart(2, '0');
+      return `${deux(d.getDate())}/${deux(d.getMonth() + 1)}/${d.getFullYear()}`;
+    }
   }
   const [a, m, j] = v.substring(0, 10).split('-');
   return `${j}/${m}/${a}`;
