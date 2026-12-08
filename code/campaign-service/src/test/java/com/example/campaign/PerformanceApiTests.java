@@ -40,12 +40,31 @@ class PerformanceApiTests {
     @Autowired
     FinCampagneService fin;
 
+    /** Campagne créée par l'API (BROUILLON) puis placée ACTIVE : les mesures n'existent que pour une campagne lancée. */
     String creerCampagne() throws Exception {
+        String id = creerBrouillon();
+        campagnes.findById(UUID.fromString(id)).orElseThrow().setStatut(StatutCampagne.ACTIVE);
+        return id;
+    }
+
+    String creerBrouillon() throws Exception {
         String json = mvc.perform(post("/campagnes").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"nom\":\"Offre\",\"objectif\":\"VENTES\",\"dateDebut\":\"" + LocalDate.now() + "\",\"dateFin\":\""
                                 + LocalDate.now().plusDays(30) + "\"}"))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         return JsonPath.read(json, "$.id");
+    }
+
+    @Test
+    void uneCampagneEnBrouillonNAPasDeMesures() throws Exception {
+        String id = creerBrouillon();
+        mvc.perform(put("/campagnes/" + id + "/mesures").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"impressions\":1000,\"clics\":50,\"montantDepense\":100}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Campagne non lancée : aucune mesure possible"));
+        mvc.perform(get("/campagnes/" + id + "/performance"))
+                .andExpect(jsonPath("$.clics").value(0))
+                .andExpect(jsonPath("$.montantDepense").value(0));
     }
 
     @Test
@@ -139,7 +158,7 @@ class PerformanceApiTests {
     void laTacheDeFinTermineLesCampagnesActivesOuSuspenduesEchues() throws Exception {
         String active = creerCampagne();
         String suspendue = creerCampagne();
-        String brouillon = creerCampagne();
+        String brouillon = creerBrouillon();
         String nonEchue = creerCampagne();
         campagnes.findById(UUID.fromString(active)).orElseThrow().setStatut(StatutCampagne.ACTIVE);
         campagnes.findById(UUID.fromString(suspendue)).orElseThrow().setStatut(StatutCampagne.SUSPENDUE);

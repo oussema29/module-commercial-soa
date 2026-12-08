@@ -4,6 +4,7 @@ import com.example.campaign.dto.MesuresSaisie;
 import com.example.campaign.dto.PerformanceReponse;
 import com.example.campaign.entity.Campagne;
 import com.example.campaign.entity.PerformanceCampagne;
+import com.example.campaign.entity.StatutCampagne;
 import com.example.campaign.exception.ApiException;
 import com.example.campaign.repository.CampagneRepository;
 import com.example.campaign.repository.InvitationRepository;
@@ -24,9 +25,15 @@ public class PerformanceService {
         this.invitations = invitations;
     }
 
-    /** Remplace les totaux cumulés : envoyée deux fois, la même requête donne le même résultat. Seule route qui modifie le dépensé. */
+    /**
+     * Remplace les totaux cumulés : envoyée deux fois, la même requête donne le même résultat. Seule route qui modifie le dépensé.
+     * Une campagne en brouillon n'a encore rien diffusé : elle ne peut avoir ni dépense, ni impression, ni clic.
+     */
     public PerformanceReponse remplacerMesures(UUID campagneId, MesuresSaisie m) {
         Campagne c = trouver(campagneId);
+        if (c.getStatut() == StatutCampagne.BROUILLON) {
+            throw new ApiException(HttpStatus.CONFLICT, "Campagne non lancée : aucune mesure possible");
+        }
         PerformanceCampagne p = c.getPerformance();
         p.setImpressions(m.impressions());
         p.setClics(m.clics());

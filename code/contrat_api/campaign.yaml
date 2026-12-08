@@ -1013,6 +1013,7 @@ paths:
   /campagnes/{id}/mesures:
     put:
       summary: Remplacer les mesures cumulées
+      description: Refusé (409) pour une campagne en BROUILLON, qui n'a encore rien diffusé.
       operationId: put__campagnes_id_mesures
       x-roles: *id001
       parameters:
@@ -1041,6 +1042,8 @@ paths:
           $ref: '#/components/responses/E403'
         '404':
           $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
         '422':
           $ref: '#/components/responses/E422'
   /campagnes/{id}/performance:
