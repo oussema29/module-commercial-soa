@@ -34,7 +34,7 @@ La colonne « Rôles » est le contrat : elle est **appliquée à l'étape E3** 
 | Méthode | Chemin | Rôles | Succès | Erreurs | Rôle de la route |
 |---|---|---|---|---|---|
 | POST | `/campagnes/{id}/lancer` | MARKETING | 200 | 400, 401, 403, 404, 409, 422, 503 | Lancer la campagne |
-| GET | `/campagnes/{id}/invitations` | MARKETING, RESPONSABLE | 200 | 400, 401, 403, 404 | Lister les invitations |
+| GET | `/campagnes/{id}/invitations` | COMMERCIAL, MARKETING, RESPONSABLE | 200 | 400, 401, 403, 404 | Lister les invitations |
 | POST | `/campagnes/{id}/invitations/renvoyer` | MARKETING | 200 | 400, 401, 403, 404, 409, 503 | Renvoyer les invitations en échec |
 | GET | `/campagnes/{id}/reponses` | COMMERCIAL, MARKETING, RESPONSABLE | 200 | 400, 401, 403, 404 | Clients existants ayant répondu |
 | GET | `/public/campagnes/{id}` | PUBLIC | 200 | 404, 409 | Page publique de la campagne |

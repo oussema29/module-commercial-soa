@@ -105,7 +105,7 @@ public class SecurityConfig {
         a.requestMatchers(HttpMethod.POST, "/campagnes/{id}/suspendre").hasAnyRole("MARKETING");
         a.requestMatchers(HttpMethod.POST, "/campagnes/{id}/reprendre").hasAnyRole("MARKETING");
         a.requestMatchers(HttpMethod.POST, "/campagnes/{id}/arreter").hasAnyRole("MARKETING");
-        a.requestMatchers(HttpMethod.GET, "/campagnes/{id}/invitations").hasAnyRole("MARKETING", "RESPONSABLE");
+        a.requestMatchers(HttpMethod.GET, "/campagnes/{id}/invitations").hasAnyRole("COMMERCIAL", "MARKETING", "RESPONSABLE");
         a.requestMatchers(HttpMethod.POST, "/campagnes/{id}/invitations/renvoyer").hasAnyRole("MARKETING");
         a.requestMatchers(HttpMethod.GET, "/campagnes/{id}/reponses").hasAnyRole("COMMERCIAL", "MARKETING", "RESPONSABLE");
         a.requestMatchers(HttpMethod.GET, "/campagnes/{id}/publics").hasAnyRole("MARKETING", "RESPONSABLE");
