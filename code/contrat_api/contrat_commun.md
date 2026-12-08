@@ -65,7 +65,7 @@ Certaines listes courtes (contacts d'un client, catégories, taxes, canaux, publ
 
 | Lien | Règle |
 |---|---|
-| Lectures | Synchrones, REST, lecture seule : Quotation lit `GET /clients/{id}` (une fois, à la création d'un devis) ; Campaign lit `GET /clients/destinataires?categorieId=…` (au lancement et au renvoi) |
+| Lectures | Synchrones, REST, lecture seule : Quotation lit `GET /clients/{id}` (une fois, à la création d'un devis) et `GET /campagnes/{id}` (seulement si le devis est rattaché à une campagne : elle doit être lancée) ; Campaign lit `GET /clients/destinataires?categorieId=…` (au lancement et au renvoi) |
 | Écritures | Jamais directes : toujours par événement RabbitMQ (`evenements.md`) |
 | Panne d'un service lu | Le service appelant répond **503** avec un message clair, sans rien créer ; il se rétablit seul au retour du service lu |
 | Copie plutôt que rappel | Un devis copie le client et les prix ; une publicité copie le nom du produit ; un événement porte toutes les données utiles |

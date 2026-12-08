@@ -1,6 +1,7 @@
 package com.example.quotation.service;
 
 import com.example.quotation.client.ClientCustomer;
+import com.example.quotation.client.CampaignClient;
 import com.example.quotation.client.CustomerClient;
 import com.example.quotation.dto.DevisCreation;
 import com.example.quotation.dto.DevisModification;
@@ -33,17 +34,19 @@ public class DevisService {
     private final DevisRepository devis;
     private final ProduitRepository produits;
     private final CustomerClient customer;
+    private final CampaignClient campaign;
     private final CalculateurDevis calculateur;
     private final ReferenceDevis references;
     private final Clock clock;
     private final UtilisateurCourant utilisateur;
 
     public DevisService(DevisRepository devis, ProduitRepository produits, CustomerClient customer,
-                        CalculateurDevis calculateur, ReferenceDevis references, Clock clock,
+                        CampaignClient campaign, CalculateurDevis calculateur, ReferenceDevis references, Clock clock,
                         UtilisateurCourant utilisateur) {
         this.devis = devis;
         this.produits = produits;
         this.customer = customer;
+        this.campaign = campaign;
         this.calculateur = calculateur;
         this.references = references;
         this.clock = clock;
@@ -56,6 +59,7 @@ public class DevisService {
         if ("INACTIF".equals(client.statut())) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "Ce client est inactif : aucun devis possible");
         }
+        verifierCampagne(saisie.campagneId());
         LocalDate aujourdhui = LocalDate.now(clock);
         if (saisie.dateValidite().isBefore(aujourdhui)) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,
@@ -75,6 +79,20 @@ public class DevisService {
         d.setCreePar(utilisateur.id());
         calculateur.recalculer(d);
         return DevisReponse.de(devis.save(d));
+    }
+
+    /**
+     * Un devis ne se rattache qu'à une campagne lancée (ACTIVE, SUSPENDUE ou TERMINEE) : une campagne en brouillon
+     * n'a touché personne, aucun devis ne peut en venir. Campaign est lu seulement si un campagneId est donné.
+     */
+    private void verifierCampagne(UUID campagneId) {
+        if (campagneId == null) {
+            return;
+        }
+        if ("BROUILLON".equals(campaign.trouver(campagneId).statut())) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,
+                    "Cette campagne n'est pas lancée : aucun devis ne peut lui être rattaché");
+        }
     }
 
     @Transactional(readOnly = true)
@@ -105,6 +123,9 @@ public class DevisService {
                     "La date de validité doit être postérieure ou égale à la date du devis");
         }
         d.setDateValidite(saisie.dateValidite());
+        if (saisie.campagneId() != null && !saisie.campagneId().equals(d.getCampagneId())) {
+            verifierCampagne(saisie.campagneId());
+        }
         d.setCampagneId(saisie.campagneId());
         if (saisie.remiseGlobale() != null) {
             d.setRemiseGlobale(saisie.remiseGlobale());

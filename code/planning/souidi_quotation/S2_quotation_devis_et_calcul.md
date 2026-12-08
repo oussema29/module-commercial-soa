@@ -33,7 +33,7 @@ Créer et modifier des devis : vérification du client auprès de Customer (I1),
 | `totalHT`, `totalTVA`, `totalTTC` | `BigDecimal` | **calculés**, jamais saisis |
 | `clientId` | UUID | référence à Customer, **sans clé étrangère** |
 | `clientNom`, `clientEmail` | chaînes | **copiés** depuis Customer à la création |
-| `campagneId` | UUID | facultatif ; **non vérifié** par Quotation |
+| `campagneId` | UUID | facultatif ; s'il est donné, Quotation lit la campagne chez Campaign : elle doit être lancée (sinon 422) |
 | `tokenReponse` | chaîne | créé à l'étape S3 ; jamais exposé aux employés |
 | `repondueLe` | date-heure | rempli à l'étape S3 |
 | `creePar` | UUID | valeur fixe `app.default-user-id` jusqu'au JWT (étape E3) |
@@ -67,7 +67,7 @@ La colonne « Rôles » est le contrat : elle est **appliquée à l'étape E3** 
 |---|---|---|---|
 | `clientId` | string (uuid) | oui |  |
 | `dateValidite` | string (date) | oui | Postérieure ou égale à la date du devis |
-| `campagneId` | string (uuid) | non | Facultatif, non vérifié par Quotation ; l'interface propose la liste des campagnes |
+| `campagneId` | string (uuid) | non | Facultatif ; campagne lancée obligatoire (lue chez Campaign) |
 | `remiseGlobale` | number | non |  |
 
 **Devis** : Les montants sont calculés par le service, jamais saisis. Le jeton de réponse n'est jamais exposé.

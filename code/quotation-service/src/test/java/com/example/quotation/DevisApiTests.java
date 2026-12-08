@@ -9,6 +9,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.quotation.client.CampagneCampaign;
+import com.example.quotation.client.CampaignClient;
 import com.example.quotation.client.ClientCustomer;
 import com.example.quotation.client.CustomerClient;
 import com.example.quotation.entity.Produit;
@@ -48,6 +50,9 @@ class DevisApiTests {
     // Customer est SIMULÉ : les tests ne dépendent jamais du vrai service
     @MockBean
     CustomerClient customer;
+    // Campaign aussi : lu seulement quand un devis est rattaché à une campagne
+    @MockBean
+    CampaignClient campaign;
 
     final UUID clientId = UUID.randomUUID();
     final String demain = LocalDate.now().plusDays(10).toString();
@@ -186,6 +191,51 @@ class DevisApiTests {
                 .andExpect(jsonPath("$.lignes.length()").value(0))
                 .andExpect(jsonPath("$.totalTTC").value(0));
         mvc.perform(delete("/devis/" + id + "/lignes/" + UUID.randomUUID())).andExpect(status().isNotFound());
+    }
+
+    private org.springframework.test.web.servlet.ResultActions creerAvecCampagne(UUID campagneId) throws Exception {
+        return mvc.perform(post("/devis").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"clientId\":\"" + clientId + "\",\"dateValidite\":\"" + demain + "\",\"campagneId\":\"" + campagneId + "\"}"));
+    }
+
+    @Test
+    void unDevisSeRattacheAUneCampagneLanceeMaisPasAUnBrouillon() throws Exception {
+        UUID active = UUID.randomUUID();
+        UUID brouillon = UUID.randomUUID();
+        when(campaign.trouver(active)).thenReturn(new CampagneCampaign(active, "Printemps", "ACTIVE"));
+        when(campaign.trouver(brouillon)).thenReturn(new CampagneCampaign(brouillon, "Hiver", "BROUILLON"));
+        creerAvecCampagne(active).andExpect(status().isCreated()).andExpect(jsonPath("$.campagneId").value(active.toString()));
+        creerAvecCampagne(brouillon).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value("Cette campagne n'est pas lancée : aucun devis ne peut lui être rattaché"));
+        // une campagne terminée reste valable : le client a pu être touché pendant la campagne
+        UUID terminee = UUID.randomUUID();
+        when(campaign.trouver(terminee)).thenReturn(new CampagneCampaign(terminee, "Été", "TERMINEE"));
+        creerAvecCampagne(terminee).andExpect(status().isCreated());
+    }
+
+    @Test
+    void campagneInconnueEst404EtCampaignEnPanne503() throws Exception {
+        when(campaign.trouver(any())).thenThrow(new ApiException(HttpStatus.NOT_FOUND, "Campagne introuvable"));
+        creerAvecCampagne(UUID.randomUUID()).andExpect(status().isNotFound());
+        org.mockito.Mockito.doThrow(new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Service Campaign indisponible")).when(campaign).trouver(any());
+        creerAvecCampagne(UUID.randomUUID()).andExpect(status().isServiceUnavailable());
+        mvc.perform(get("/devis")).andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    void sansCampagneCampaignNEstPasAppele() throws Exception {
+        creerDevis();
+        org.mockito.Mockito.verifyNoInteractions(campaign);
+    }
+
+    @Test
+    void modifierVersUneCampagneEnBrouillonEst422() throws Exception {
+        String id = creerDevis();
+        UUID brouillon = UUID.randomUUID();
+        when(campaign.trouver(brouillon)).thenReturn(new CampagneCampaign(brouillon, "Hiver", "BROUILLON"));
+        mvc.perform(put("/devis/" + id).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"dateValidite\":\"" + demain + "\",\"campagneId\":\"" + brouillon + "\"}"))
+                .andExpect(status().isUnprocessableEntity());
     }
 
     @Test

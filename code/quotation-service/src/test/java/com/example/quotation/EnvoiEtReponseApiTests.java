@@ -13,6 +13,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.quotation.client.CampagneCampaign;
+import com.example.quotation.client.CampaignClient;
 import com.example.quotation.client.ClientCustomer;
 import com.example.quotation.client.CustomerClient;
 import com.example.quotation.entity.Devis;
@@ -64,6 +66,8 @@ class EnvoiEtReponseApiTests {
     @MockBean
     CustomerClient customer;
     @MockBean
+    CampaignClient campaign;
+    @MockBean
     EnvoiEmail email;
     @MockBean
     EditeurEvenements evenements;
@@ -74,6 +78,7 @@ class EnvoiEtReponseApiTests {
     void clientParDefaut() {
         when(customer.trouver(any())).thenReturn(
                 new ClientCustomer(clientId, "Société Atlas", null, "contact@atlas.tn", "CLIENT"));
+        when(campaign.trouver(any())).thenAnswer(i -> new CampagneCampaign(i.getArgument(0), "Printemps", "ACTIVE"));
     }
 
     /** Crée un devis avec une ligne ; campagneId peut être null. */

@@ -90,6 +90,7 @@ services:
       SECURITY_MODE: ${SECURITY_MODE:-none}
       JWT_SECRET: ${JWT_SECRET:-secret-de-developpement-secret-de-developpement-0123}
       CUSTOMER_URL: http://customer-service:8081
+      CAMPAIGN_URL: http://campaign-service:8083
     ports: ["8082:8082"]
 
   campaign-service:

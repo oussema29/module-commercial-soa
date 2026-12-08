@@ -63,9 +63,10 @@ def main():
     for cle, nom, desc in (("pme", "Entreprises PME", "Moins de 50 salariés"), ("gc", "Grands comptes", "Contrats annuels"),
                            ("vip", "Particuliers VIP", "Clients fidèles")):
         cats[cle] = ok(*appel("POST", "/categories", {"nom": nom, "description": desc}), "catégorie")["id"]
+    canaux = {}
     for nom, typ in (("Facebook — page principale", "FACEBOOK"), ("Instagram — @module.solaire", "INSTAGRAM"),
                      ("Google Ads — recherche", "GOOGLE_ADS"), ("Newsletter clients", "EMAIL")):
-        ok(*appel("POST", "/canaux", {"nom": nom, "type": typ}), "canal")
+        canaux[typ] = ok(*appel("POST", "/canaux", {"nom": nom, "type": typ}), "canal")["id"]
 
     # Clients
     clients = {}
@@ -91,24 +92,33 @@ def main():
         ok(*appel("POST", f"/clients/{clients['greencore']}/interactions",
                   {"type": typ, "date": f"{auj - dt.timedelta(days=jours)}T10:00:00Z", "description": desc}), "interaction")
 
-    # Campagnes (créées en BROUILLON ; aucune n'est lancée ici)
+    # Campagnes : « Hiver » et « Fidélité » sont lancées (elles commencent aujourd'hui), « Salon » reste en brouillon.
+    # Ordre imposé par Campaign : mesures seulement après le lancement ; un devis ne se rattache qu'à une campagne lancée.
     camps = {}
-    for cle, nom, obj, debut, duree, prevu, depense, clics in (
-            ("hiver", "Hiver solaire", "ACQUISITION", 1, 90, 6000, 0, 0),
-            ("fidelite", "Fidélité grands comptes", "FIDELISATION", 2, 60, 4000, 3800, 950),
-            ("salon", "Salon Énergie Sousse", "ACQUISITION", 90, 30, 2500, 0, 0)):
+    for cle, nom, obj, debut, duree, prevu in (
+            ("hiver", "Hiver solaire", "ACQUISITION", 0, 90, 6000),
+            ("fidelite", "Fidélité grands comptes", "FIDELISATION", 0, 60, 4000),
+            ("salon", "Salon Énergie Sousse", "ACQUISITION", 90, 30, 2500)):
         c = ok(*appel("POST", "/campagnes", {"nom": nom, "objectif": obj, "dateDebut": str(auj + dt.timedelta(days=debut)),
                                              "dateFin": str(auj + dt.timedelta(days=debut + duree))}), "campagne")
         camps[cle] = c["id"]
         ok(*appel("PUT", f"/campagnes/{c['id']}/budget", {"montantPrevu": prevu}), "budget")
-        if depense:
-            ok(*appel("PUT", f"/campagnes/{c['id']}/mesures",
-                      {"impressions": clics * 32, "clics": clics, "montantDepense": depense}), "mesures")
-    ok(*appel("POST", f"/campagnes/{camps['hiver']}/publics", {"type": "CLIENTS_EXISTANTS", "categorieClientId": cats["pme"]}), "public")
-    ok(*appel("POST", f"/campagnes/{camps['hiver']}/publics",
+    h, f = camps["hiver"], camps["fidelite"]
+    ok(*appel("POST", f"/campagnes/{h}/publics", {"type": "CLIENTS_EXISTANTS", "categorieClientId": cats["pme"]}), "public")
+    ok(*appel("POST", f"/campagnes/{h}/publics",
               {"type": "PUBLIC_EXTERNE", "ageMin": 25, "ageMax": 45, "localisation": "Sousse", "centresInteret": "énergie solaire"}), "public")
-    ok(*appel("POST", f"/campagnes/{camps['hiver']}/contenus",
+    ok(*appel("POST", f"/campagnes/{h}/contenus",
               {"titre": "Le solaire, rentable dès la première année", "texte": "Installation clé en main."}), "contenu")
+    ok(*appel("POST", f"/campagnes/{f}/publics", {"type": "CLIENTS_EXISTANTS", "categorieClientId": cats["gc"]}), "public")
+    ok(*appel("POST", f"/campagnes/{f}/contenus",
+              {"titre": "Maintenance offerte la première année", "texte": "Réservé aux contrats annuels."}), "contenu")
+    for camp, types in ((h, ("EMAIL", "FACEBOOK")), (f, ("EMAIL",))):
+        for typ in types:
+            ok(*appel("POST", f"/campagnes/{camp}/canaux", {"canalId": canaux[typ]}), "canal de campagne")
+        ok(*appel("POST", f"/campagnes/{camp}/lancer"), "lancement")
+    for camp, depense, clics in ((h, 2400, 1200), (f, 3800, 950)):
+        ok(*appel("PUT", f"/campagnes/{camp}/mesures",
+                  {"impressions": clics * 32, "clics": clics, "montantDepense": depense}), "mesures")
 
     # Devis : créés, remplis, puis envoyés (sauf le brouillon)
     devis = []

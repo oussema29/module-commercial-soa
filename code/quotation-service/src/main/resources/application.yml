@@ -30,6 +30,8 @@ spring:
 app:
   # Adresse du service Customer (lecture du client à la création d'un devis)
   customer-url: ${CUSTOMER_URL:http://localhost:8081}
+  # Adresse du service Campaign (lecture de la campagne quand un devis lui est rattaché)
+  campaign-url: ${CAMPAIGN_URL:http://localhost:8083}
   # Tant que le JWT n'est pas branché (étape E3), l'auteur d'un devis est cette valeur fixe
   default-user-id: 00000000-0000-0000-0000-000000000001
   security:
