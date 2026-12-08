@@ -67,7 +67,7 @@ class SecuriteJwtTests {
 
     @Test
     void unRoleNonAutoriseEst403AvecLeFormatDErreurDuContrat() throws Exception {
-        mvc.perform(get("/campagnes/00000000-0000-0000-0000-000000000099/budget").header("Authorization", jeton("ADMIN")))
+        mvc.perform(get("/campagnes/00000000-0000-0000-0000-000000000099/budget").header("Authorization", jeton("COMMERCIAL")))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value(403))
                 .andExpect(jsonPath("$.message").exists());

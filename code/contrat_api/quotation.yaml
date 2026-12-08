@@ -13,6 +13,7 @@ paths:
       operationId: post__devis
       description: Lit Customer (I1) et copie nom et email du client.
       x-roles: &id003
+      - ADMIN
       - COMMERCIAL
       requestBody:
         required: true
@@ -43,6 +44,7 @@ paths:
       summary: Lister les devis
       operationId: get__devis
       x-roles: &id002
+      - ADMIN
       - COMMERCIAL
       - RESPONSABLE
       parameters:

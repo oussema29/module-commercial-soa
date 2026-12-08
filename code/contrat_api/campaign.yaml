@@ -13,6 +13,7 @@ paths:
       operationId: post__campagnes
       description: Crée aussi sa ligne de performance (budget prévu vide).
       x-roles: &id001
+      - ADMIN
       - MARKETING
       requestBody:
         required: true
@@ -42,6 +43,7 @@ paths:
       operationId: get__campagnes
       description: Le commercial s'en sert pour choisir le campagneId d'un devis.
       x-roles:
+      - ADMIN
       - COMMERCIAL
       - MARKETING
       - RESPONSABLE
@@ -97,6 +99,7 @@ paths:
       summary: Consulter une campagne
       operationId: get__campagnes_id
       x-roles:
+      - ADMIN
       - COMMERCIAL
       - MARKETING
       - RESPONSABLE
@@ -304,6 +307,7 @@ paths:
       summary: Lister les invitations
       operationId: get__campagnes_id_invitations
       x-roles: &id005
+      - ADMIN
       - MARKETING
       - RESPONSABLE
       parameters:
@@ -388,6 +392,7 @@ paths:
       summary: Clients existants ayant répondu
       operationId: get__campagnes_id_reponses
       x-roles:
+      - ADMIN
       - COMMERCIAL
       - MARKETING
       - RESPONSABLE

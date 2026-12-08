@@ -30,7 +30,7 @@ class MatriceRolesTests {
 
     static final List<String> ROLES = List.of("ADMIN", "COMMERCIAL", "MARKETING", "RESPONSABLE");
 
-    // {méthode, chemin, rôles autorisés}
+    // {méthode, chemin, rôles autorisés} ; ADMIN hérite de tous les rôles (hiérarchie de SecurityConfig)
     static final String[][] ROUTES = {
         {"POST", "/clients", "ADMIN,COMMERCIAL"},
         {"GET", "/clients", "ADMIN,COMMERCIAL,MARKETING,RESPONSABLE"},

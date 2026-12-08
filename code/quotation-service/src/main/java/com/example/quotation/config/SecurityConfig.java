@@ -17,6 +17,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -71,6 +73,20 @@ public class SecurityConfig {
     public SecurityFilterChain chaineOuverte(HttpSecurity http) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable).authorizeHttpRequests(a -> a.anyRequest().permitAll());
         return http.build();
+    }
+
+    /**
+     * ADMIN hérite des droits des trois autres rôles : il est le seul à configurer (catégories, catalogue, taxes, canaux)
+     * et peut en plus tout faire (dépannage d'un commercial ou du marketing). Les règles ci-dessous n'ont donc pas besoin
+     * de citer ADMIN : « hasAnyRole("MARKETING") » accepte aussi ADMIN.
+     */
+    @Bean
+    public RoleHierarchy hierarchieDesRoles() {
+        return RoleHierarchyImpl.fromHierarchy("""
+                ROLE_ADMIN > ROLE_COMMERCIAL
+                ROLE_ADMIN > ROLE_MARKETING
+                ROLE_ADMIN > ROLE_RESPONSABLE
+                """);
     }
 
     /**
