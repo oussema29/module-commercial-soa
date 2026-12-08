@@ -11,7 +11,7 @@ paths:
     post:
       summary: Créer un devis (BROUILLON)
       operationId: post__devis
-      description: Lit Customer (I1) et copie nom et email du client. Si campagneId est donné, lit Campaign (I5) : la campagne doit être lancée.
+      description: 'Lit Customer (I1) et copie nom et email du client. Si campagneId est donné, lit Campaign (I5) : la campagne doit être lancée.'
       x-roles: &id003
       - ADMIN
       - COMMERCIAL
@@ -869,7 +869,7 @@ components:
         campagneId:
           type: string
           format: uuid
-          description: Facultatif. S'il est donné, Quotation lit la campagne chez Campaign (I5) ; elle doit être lancée (ACTIVE, SUSPENDUE ou TERMINEE), sinon 422 ; inconnue : 404 ; Campaign indisponible : 503
+          description: 'Facultatif. S''il est donné, Quotation lit la campagne chez Campaign (I5) ; elle doit être lancée (ACTIVE, SUSPENDUE ou TERMINEE), sinon 422 ; inconnue : 404 ; Campaign indisponible : 503'
         remiseGlobale:
           type: number
           default: 0

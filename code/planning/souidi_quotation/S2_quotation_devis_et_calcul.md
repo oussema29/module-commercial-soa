@@ -4,14 +4,14 @@
 |---|---|
 | **Service** | Quotation (sous-services 2.1 Devis et 2.3 Calcul) |
 | **Responsable** | Oussema Souidi |
-| **Ce que couvre l'étape** | Création et modification des devis, lignes, calcul HT / TVA / TTC, annulation, historique par client ; lecture de Customer (lien I1) |
+| **Ce que couvre l'étape** | Création et modification des devis, lignes, calcul HT / TVA / TTC, annulation, historique par client ; lecture de Customer (lien I1) et, si le devis est rattaché à une campagne, de Campaign (lien I5) |
 | **Dossier de code** | `code/quotation-service` |
 | **Prérequis** | S1 validée. Customer est **simulé** pendant le développement (réponses du contrat `customer.yaml`) ; l'essai réel se fait quand B1 est validée |
 | **État** | Réalisé ; à valider par le trinôme |
 
 ## 1. Objectif
 
-Créer et modifier des devis : vérification du client auprès de Customer (I1), copie de ses coordonnées, lignes copiées depuis le catalogue, recalcul automatique des montants HT, TVA et TTC, annulation et liste filtrée.
+Créer et modifier des devis : vérification du client auprès de Customer (I1), de la campagne éventuelle auprès de Campaign (I5), copie de ses coordonnées, lignes copiées depuis le catalogue, recalcul automatique des montants HT, TVA et TTC, annulation et liste filtrée.
 
 **Pas dans cette étape :**
 
@@ -133,7 +133,7 @@ La colonne « Rôles » est le contrat : elle est **appliquée à l'étape E3** 
 - **Création** : le service appelle `GET /clients/{id}` de Customer **une seule fois**. Client inconnu (404 de Customer) → 404 ; client `INACTIF` → 422 ; Customer injoignable ou en erreur → 503 « Service Customer indisponible » **sans rien créer**.
 - À la création, `clientNom` et `clientEmail` sont copiés ; le devis reste utilisable si Customer tombe ensuite.
 - `dateValidite` ≥ `date` du devis, sinon 422.
-- `campagneId` est facultatif et n'est **pas vérifié** (Quotation n'appelle pas Campaign) ; il peut désigner une campagne terminée.
+- `campagneId` est facultatif. S'il est donné (à la création, ou s'il change à la modification), le service appelle `GET /campagnes/{id}` de Campaign (I5) : campagne inconnue → 404 ; campagne `BROUILLON` (jamais lancée) → 422 ; Campaign injoignable → 503 « Service Campaign indisponible » sans rien créer. Une campagne `ACTIVE`, `SUSPENDUE` ou `TERMINEE` est acceptée. Sans `campagneId`, Campaign n'est pas appelé.
 - **Lignes** : à l'ajout, le service copie `designation`, `prixUnitaire` et `tauxTVA` du produit (catalogue) dans la ligne. Produit inconnu → 404 ; `quantite` ≤ 0 ou `remise` hors 0 à 100 → 422.
 - **Calcul automatique** à chaque ajout, modification ou suppression de ligne, et à chaque changement de `remiseGlobale` : `totalLigneHT = prixUnitaire × quantite × (1 − remise/100)` ; `totalHT = somme(totalLigneHT) × (1 − remiseGlobale/100)` ; `totalTVA = somme(totalLigneHT × tauxTVA/100) × (1 − remiseGlobale/100)` ; `totalTTC = totalHT + totalTVA`. Arrondi à 3 décimales (`RoundingMode.HALF_UP`) aux totaux, avec `BigDecimal` partout.
 - Les routes de lignes renvoient le **devis complet** recalculé.
@@ -147,7 +147,7 @@ La colonne « Rôles » est le contrat : elle est **appliquée à l'étape E3** 
 - [ ] Créer `CustomerClient` (dossier `client`) : un `RestClient` configuré par `app.customer-url` (par défaut `http://localhost:8081`) qui appelle `GET /clients/{id}` et convertit les erreurs : 404 → introuvable, panne ou délai dépassé → `ApiException` 503. Délais de connexion et de lecture courts (2 s).
 - [ ] Créer `CalculateurDevis` : une classe sans état qui recalcule les totaux (facile à tester seule).
 - [ ] Créer `ReferenceDevis` : génération de `DEV-<année>-<numéro>` (numéro séquentiel par année, sans doublon).
-- [ ] Écrire `DevisService` (création avec I1, modification, lignes, annulation, liste) et `DevisController`.
+- [ ] Écrire `DevisService` (création avec I1 et I5, modification, lignes, annulation, liste) et `DevisController`.
 - [ ] Tests : le calcul seul (`CalculateurDevisTest`) puis l'API avec le client Customer **simulé** (`@MockBean` ou serveur de test), jamais le vrai service dans les tests.
 - [ ] Essai réel avec Customer démarré, puis Customer arrêté (503).
 

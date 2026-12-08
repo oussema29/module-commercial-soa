@@ -43,7 +43,7 @@ Phase 2 : intégration, ensemble
 
 ## 5. Les points d'intégration
 
-C'est là que les trois parties se rejoignent. Chaque lien (I1 à I4) est décrit dans le contrat d'API ; chacun le développe d'abord contre une **simulation**, puis on le teste en réel.
+C'est là que les trois parties se rejoignent. Chaque lien (I1 à I5) est décrit dans le contrat d'API ; chacun le développe d'abord contre une **simulation**, puis on le teste en réel.
 
 | Lien | Qui fournit | Qui consomme | Contrat | Simulation avant l'intégration |
 |---|---|---|---|---|
@@ -51,6 +51,7 @@ C'est là que les trois parties se rejoignent. Chaque lien (I1 à I4) est décri
 | I2 : Campaign lit les destinataires (`GET /clients/destinataires`) | Baha (B1) | Arfaoui (A3) | `customer.yaml` | Faux Customer |
 | I3 : événement `ProspectGenere` | Arfaoui publie (A3) | Baha reçoit (E1) | `evenements.md` | L'envoi écrit seulement dans les logs |
 | I4 : événement `DevisAccepte` | Souidi publie (S3) | Arfaoui reçoit (E1) | `evenements.md` | L'envoi écrit seulement dans les logs |
+| I5 : Quotation lit une campagne (`GET /campagnes/{id}`), seulement si le devis lui est rattaché : elle doit être lancée | Arfaoui (A1) | Souidi (S2) | `campaign.yaml` | Faux Campaign (mini serveur HTTP dans les tests) |
 | Authentification (JWT) | Autre trinôme (en attendant : service de login provisoire E4) | Les trois services (E3) | `contrat_commun.md`, `auth.yaml` | Jetons émis par le service provisoire |
 
 ## 6. Contenu d'une fiche

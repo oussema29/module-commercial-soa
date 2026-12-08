@@ -238,6 +238,7 @@ paths:
   /campagnes/{id}:
     get:
       summary: Consulter une campagne
+      description: Lue aussi par Quotation (lien I5) quand un devis est rattaché à une campagne, avec le jeton du commercial.
       operationId: get__campagnes_id
       x-roles:
       - ADMIN

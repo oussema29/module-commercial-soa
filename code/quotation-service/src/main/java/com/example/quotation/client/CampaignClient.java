@@ -15,7 +15,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-/** Lecture d'une campagne chez Campaign, quand un devis lui est rattaché. Lecture seule : on n'écrit jamais chez Campaign. */
+/** Lecture d'une campagne chez Campaign (lien I5), quand un devis lui est rattaché. Lecture seule : on n'écrit jamais chez Campaign. */
 @Component
 public class CampaignClient {
 

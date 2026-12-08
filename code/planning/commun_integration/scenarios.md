@@ -29,7 +29,7 @@ Le script joue, dans l'ordre :
 | 4 | F2b | Un client clique « Je suis intéressé » (jeton lu dans l'email simulé) : compté ; **un second clic répond 409 « Vous avez déjà répondu »** ; `GET /reponses` compte 1 réponse | OK |
 | 5 | F2a | Un inconnu (une entreprise) remplit le formulaire public : Campaign publie `ProspectGenere`, **Customer crée la fiche PROSPECT** (via RabbitMQ) avec la campagne d'origine et le contact de l'entreprise ; un deuxième envoi du même formulaire ne crée **pas de doublon** | OK |
 | 6 | F3 | Le commercial passe le prospect à CLIENT (décision manuelle) | OK |
-| 7 | F4, F5 | Un devis est créé pour ce client avec `campagneId` (Quotation lit Customer, lien I1) ; une ligne de 2 × 1 000 donne 2 000 HT et 2 380 TTC ; le devis est envoyé ; le client l'accepte par son lien (jeton lu dans l'email simulé) ; **une seconde acceptation répond 409** | OK |
+| 7 | F4, F5 | Un devis est créé pour ce client avec `campagneId` (Quotation lit Customer, lien I1, et vérifie chez Campaign que la campagne est lancée, lien I5) ; une ligne de 2 × 1 000 donne 2 000 HT et 2 380 TTC ; le devis est envoyé ; le client l'accepte par son lien (jeton lu dans l'email simulé) ; **une seconde acceptation répond 409** | OK |
 | 8 | I4 | Quotation publie `DevisAccepte`, Campaign l'ajoute : `devisAcceptes = 1`, chiffre d'affaires 2 000 ; après saisie des mesures (500 dépensés, 250 clics) : **ROI = (2 000 − 500) / 500 = 3**, CPC = 2, prospects générés = 2, clients intéressés = 1 ; le rapport PDF se télécharge | OK |
 
 Résultat joué : **28 vérifications correctes sur 28**, avec les services sur le poste, dans Docker, et dans Docker en mode jwt (un jeton par rôle, JWT retransmis de Quotation et de Campaign vers Customer).
