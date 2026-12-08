@@ -1,6 +1,7 @@
 import { AsyncPipe, NgFor, NgIf } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { BehaviorSubject, Observable, Subject, debounceTime, distinctUntilChanged, forkJoin, map, shareReplay, switchMap } from 'rxjs';
 import { ApiService } from '../core/api.service';
 import { LIBELLES } from '../core/format';
@@ -25,7 +26,7 @@ interface Filtres {
 @Component({
   selector: 'app-clients',
   standalone: true,
-  imports: [NgFor, NgIf, AsyncPipe, FormsModule, EnteteComponent, EtatComponent, StatutComponent, PaginationComponent],
+  imports: [NgFor, NgIf, AsyncPipe, FormsModule, RouterLink, EnteteComponent, EtatComponent, StatutComponent, PaginationComponent],
   template: `
     <app-entete titre="Clients" [miettes]="[{ libelle: 'Accueil', lien: '/accueil' }, { libelle: 'Clients' }]"></app-entete>
     <section class="carte">
@@ -65,7 +66,7 @@ interface Filtres {
               <thead><tr><th scope="col">Nom</th><th scope="col">Type</th><th scope="col">Statut</th><th scope="col">Catégorie</th><th scope="col">Campagne d'origine</th></tr></thead>
               <tbody>
                 <tr *ngFor="let c of etat.donnee.page.contenu">
-                  <td><strong>{{ c.nom }}</strong><div class="discret">{{ c.email }}</div></td>
+                  <td><a class="lien" [routerLink]="['/clients', c.id]">{{ c.nom }}</a><div class="discret">{{ c.email }}</div></td>
                   <td>{{ types[c.type] }}</td>
                   <td><app-statut genre="client" [valeur]="c.statut"></app-statut></td>
                   <td>{{ c.categorieId ? (etat.donnee.categories.get(c.categorieId) ?? '—') : '—' }}</td>

@@ -8,7 +8,7 @@ Les incréments 1 à 4 forment la **version consultation** (lecture seule) ; la 
 |---|---|---|---|
 | 1 | Socle : routes de statistiques (back), connexion, rôles, menu par rôle, accueil par rôle, listes et référentiels | Fait | Chaque rôle voit son espace, avec de vrais chiffres |
 | 2 | Tableaux de bord : répartitions, performance des campagnes, recherche, filtres, pagination | Fait | Le pilotage chiffré |
-| 3 | Fiches : client, devis (avec PDF), campagne (performance, réponses, prospects, invitations, devis liés) | À faire | La consultation complète, d'une liste à une fiche |
+| 3 | Fiches : client, devis (avec PDF), campagne (performance, réponses, prospects, invitations, devis liés) | Fait | La consultation complète, d'une liste à une fiche |
 | 4 | Finition : petit écran, Docker, tests, mode d'emploi, vérification en mode JWT | À faire | L'application à présenter (lecture seule) |
 | 5 | Création : une action par rôle (client, devis, campagne) | À faire | L'application qui sert à travailler |
 | 6 | Clients, suite (optionnel) : contacts, interactions, catégories, statut | Optionnel | Le suivi de la relation client |

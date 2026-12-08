@@ -166,7 +166,7 @@ function vue(role: Role, d: Donnees): Vue {
               </tr></thead>
               <tbody>
                 <tr *ngFor="let l of p.contenu">
-                  <td><strong>{{ l.nom }}</strong></td>
+                  <td><a class="lien" [routerLink]="['/campagnes', l.campagneId]">{{ l.nom }}</a></td>
                   <td><app-statut genre="campagne" [valeur]="l.statut"></app-statut></td>
                   <td class="nombre">{{ l.montantPrevu | montant }}</td>
                   <td class="nombre">{{ l.montantDepense | montant }}</td>

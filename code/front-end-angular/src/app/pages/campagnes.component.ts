@@ -1,6 +1,7 @@
 import { AsyncPipe, NgFor, NgIf } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { BehaviorSubject, Observable, combineLatest, forkJoin, map } from 'rxjs';
 import { ApiService } from '../core/api.service';
 import { DateFrPipe, LIBELLES } from '../core/format';
@@ -13,7 +14,7 @@ import { StatutComponent } from '../shared/statut.component';
 @Component({
   selector: 'app-campagnes',
   standalone: true,
-  imports: [NgFor, NgIf, AsyncPipe, FormsModule, EnteteComponent, EtatComponent, StatutComponent, DateFrPipe],
+  imports: [NgFor, NgIf, AsyncPipe, FormsModule, RouterLink, EnteteComponent, EtatComponent, StatutComponent, DateFrPipe],
   template: `
     <app-entete titre="Campagnes" [miettes]="[{ libelle: 'Accueil', lien: '/accueil' }, { libelle: 'Campagnes' }]"></app-entete>
     <section class="carte">
@@ -33,7 +34,7 @@ import { StatutComponent } from '../shared/statut.component';
               <thead><tr><th scope="col">Campagne</th><th scope="col">Objectif</th><th scope="col">Statut</th><th scope="col">Période</th><th scope="col" class="nombre">Nouveaux prospects</th></tr></thead>
               <tbody>
                 <tr *ngFor="let c of etat.donnee.liste">
-                  <td><strong>{{ c.nom }}</strong></td>
+                  <td><a class="lien" [routerLink]="['/campagnes', c.id]">{{ c.nom }}</a></td>
                   <td>{{ objectifs[c.objectif] ?? c.objectif }}</td>
                   <td><app-statut genre="campagne" [valeur]="c.statut"></app-statut></td>
                   <td>{{ c.dateDebut | dateFr }} – {{ c.dateFin | dateFr }}</td>

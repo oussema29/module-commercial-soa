@@ -1,5 +1,6 @@
 import { AsyncPipe, NgFor, NgIf } from '@angular/common';
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { BehaviorSubject, Observable, forkJoin, map, shareReplay, switchMap } from 'rxjs';
 import { ApiService } from '../core/api.service';
 import { DateFrPipe, MontantPipe } from '../core/format';
@@ -15,7 +16,7 @@ const TAILLE = 20;
 @Component({
   selector: 'app-devis-liste',
   standalone: true,
-  imports: [NgFor, NgIf, AsyncPipe, EnteteComponent, EtatComponent, StatutComponent, PaginationComponent, MontantPipe, DateFrPipe],
+  imports: [NgFor, NgIf, AsyncPipe, RouterLink, EnteteComponent, EtatComponent, StatutComponent, PaginationComponent, MontantPipe, DateFrPipe],
   template: `
     <app-entete titre="Devis" [miettes]="[{ libelle: 'Accueil', lien: '/accueil' }, { libelle: 'Devis' }]"></app-entete>
     <section class="carte">
@@ -30,11 +31,11 @@ const TAILLE = 20;
               <thead><tr><th scope="col">Référence</th><th scope="col">Client</th><th scope="col">Date</th><th scope="col">Statut</th><th scope="col">Campagne</th><th scope="col" class="nombre">Montant TTC</th></tr></thead>
               <tbody>
                 <tr *ngFor="let d of etat.donnee.page.contenu">
-                  <td><strong>{{ d.reference }}</strong></td>
-                  <td>{{ d.clientNom }}</td>
+                  <td><a class="lien" [routerLink]="['/devis', d.id]">{{ d.reference }}</a></td>
+                  <td><a class="lien" [routerLink]="['/clients', d.clientId]">{{ d.clientNom }}</a></td>
                   <td>{{ d.date | dateFr }}</td>
                   <td><app-statut genre="devis" [valeur]="d.statut"></app-statut></td>
-                  <td>{{ d.campagneId ? (etat.donnee.campagnes.get(d.campagneId) ?? '—') : '—' }}</td>
+                  <td><a *ngIf="d.campagneId && etat.donnee.campagnes.get(d.campagneId) as nom; else sans" [routerLink]="['/campagnes', d.campagneId]">{{ nom }}</a><ng-template #sans>—</ng-template></td>
                   <td class="nombre">{{ d.totalTTC | montant }}</td>
                 </tr>
               </tbody>
