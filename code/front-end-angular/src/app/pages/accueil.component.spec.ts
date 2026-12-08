@@ -19,10 +19,10 @@ describe('chiffres du tableau de bord par rôle', () => {
     expect(c[2].detail).toContain('75 %');
   });
 
-  it('MARKETING : jamais de chiffre de devis ; nouvelles fiches = fiches venues des campagnes', () => {
+  it('MARKETING : jamais de chiffre de devis ; prospects acquis = fiches venues des campagnes', () => {
     const c = chiffresDuRole('MARKETING', { clients, devis: null, campagnes });
     expect(libelles(c).some((l) => l.includes('Devis'))).toBeFalse();
-    expect(c.find((x) => x.libelle === 'Nouvelles fiches')?.valeur).toBe('2');
+    expect(c.find((x) => x.libelle === 'Prospects acquis')?.valeur).toBe('2');
   });
 
   it('Direction et ADMIN : même vue d\'ensemble', () => {

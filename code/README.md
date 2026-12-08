@@ -105,13 +105,13 @@ Comptes de démonstration : les quatre comptes d'`auth-service` ci-dessus (la pa
 
 | Écran | Commercial | Marketing | Direction, Administrateur |
 |---|---|---|---|
-| Tableau de bord | prospects, clients, devis acceptés, CA accepté (HT) ; répartitions | campagnes par statut, nouvelles fiches ; performance des campagnes | vue d'ensemble, répartitions, performance ; l'administrateur voit aussi ce qu'il configure |
+| Tableau de bord | prospects, clients, devis acceptés, CA accepté (HT) ; répartitions | campagnes par statut, prospects acquis ; performance des campagnes | vue d'ensemble, répartitions, performance ; l'administrateur voit aussi ce qu'il configure |
 | Clients et fiche client | oui, avec contacts, interactions et devis du client | oui, sans contacts ni devis | oui, tout |
 | Devis et fiche devis (PDF) | oui | non (absent du menu) | oui |
 | Campagnes et fiche campagne | informations, intéressés, prospects, invitations, devis liés | tout sauf les devis liés ; rapport PDF | tout |
 | Référentiels | catégories, catalogue, taxes | catégories, catalogue, canaux | tout |
 
-« Nouvelles fiches » compte les fiches clients réellement créées par le formulaire d'une campagne (`campagneSourceId`), lues dans Customer, qu'elles soient encore prospects ou déjà clientes. Le plan et l'état des incréments sont dans `front-end-angular/liste-increments.md` et `plan-detaille.md`.
+« Prospects acquis » compte les inconnus qui ont rempli le formulaire d'une campagne et pour qui une fiche a été créée (`campagneSourceId`, lu dans Customer ; une seule fiche par e-mail). Ils restent comptés s'ils deviennent clients. Le plan et l'état des incréments sont dans `front-end-angular/liste-increments.md` et `plan-detaille.md`.
 
 ## Conventions (identiques dans les trois services)
 

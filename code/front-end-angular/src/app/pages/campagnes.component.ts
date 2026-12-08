@@ -31,7 +31,7 @@ import { StatutComponent } from '../shared/statut.component';
         <ng-container *ngIf="etat.statut === 'pret'">
           <div class="defile" *ngIf="etat.donnee.liste.length; else vide">
             <table class="t">
-              <thead><tr><th scope="col">Campagne</th><th scope="col">Objectif</th><th scope="col">Statut</th><th scope="col">Période</th><th scope="col" class="nombre">Nouvelles fiches</th></tr></thead>
+              <thead><tr><th scope="col">Campagne</th><th scope="col">Objectif</th><th scope="col">Statut</th><th scope="col">Période</th><th scope="col" class="nombre">Prospects acquis</th></tr></thead>
               <tbody>
                 <tr *ngFor="let c of etat.donnee.liste">
                   <td><a class="lien" [routerLink]="['/campagnes', c.id]">{{ c.nom }}</a></td>
@@ -44,7 +44,7 @@ import { StatutComponent } from '../shared/statut.component';
             </table>
           </div>
           <ng-template #vide><p class="discret">Aucune campagne ne correspond.</p></ng-template>
-          <div class="discret">{{ etat.donnee.liste.length }} sur {{ etat.donnee.total }} campagnes</div>
+          <div class="discret">{{ etat.donnee.liste.length }} sur {{ etat.donnee.total }} campagnes · Prospects acquis : un inconnu a rempli le formulaire de la campagne et une fiche a été créée pour lui (une seule par e-mail) ; il reste compté s'il devient client.</div>
         </ng-container>
       </ng-container>
     </section>

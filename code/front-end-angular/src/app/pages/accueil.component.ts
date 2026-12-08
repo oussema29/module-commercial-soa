@@ -35,7 +35,7 @@ interface Vue {
   barresDevis: Barre[];
   barresCampagnes: Barre[];
   performances: PerformancesCampagnes | null;
-  /** Nouvelles fiches par campagne : fiches créées dans Customer (pas le compteur de formulaires de Campaign). */
+  /** Prospects acquis par campagne : fiches créées dans Customer (pas le compteur de formulaires de Campaign). */
   prospects: Map<string, number>;
   totalProspects: number;
 }
@@ -58,7 +58,7 @@ export function chiffresDuRole(role: Role, d: Pick<Donnees, 'clients' | 'devis' 
       { libelle: 'Campagnes actives', valeur: entier(k.parStatut.ACTIVE), detail: `${entier(k.parStatut.SUSPENDUE)} suspendue(s)` },
       { libelle: 'En brouillon', valeur: entier(k.parStatut.BROUILLON), detail: 'À préparer avant lancement' },
       { libelle: 'Terminées', valeur: entier(k.parStatut.TERMINEE), detail: `${entier(k.total)} campagnes au total` },
-      { libelle: 'Nouvelles fiches', valeur: entier(c.venusDeCampagnes), detail: 'Créées par les formulaires des campagnes' },
+      { libelle: 'Prospects acquis', valeur: entier(c.venusDeCampagnes), detail: 'Inconnus venus par le formulaire des campagnes' },
     ];
   }
   // Direction et administrateur
@@ -160,7 +160,7 @@ function vue(role: Role, d: Donnees): Vue {
               <thead><tr>
                 <th scope="col">Campagne</th><th scope="col">Statut</th><th scope="col" class="nombre">Budget prévu</th>
                 <th scope="col" class="nombre">Dépensé</th><th scope="col" class="nombre">Clics</th>
-                <th scope="col" class="nombre">Nouvelles fiches</th><th scope="col" class="nombre">Clients intéressés</th>
+                <th scope="col" class="nombre">Prospects acquis</th><th scope="col" class="nombre">Clients intéressés</th>
                 <th scope="col" class="nombre">Devis acceptés</th><th scope="col" class="nombre">CA (HT)</th>
                 <th scope="col" class="nombre">CPC</th><th scope="col" class="nombre">ROI</th>
               </tr></thead>
@@ -195,7 +195,7 @@ function vue(role: Role, d: Donnees): Vue {
           </div>
           <ng-template #aucune><p class="discret">Aucune campagne pour l'instant.</p></ng-template>
           <div class="discret">« — » : rien n'a été dépensé ou aucun clic. CA : devis acceptés liés à la campagne, hors taxes.
-            Nouvelles fiches : fiches clients créées par le formulaire de la campagne, qu'elles soient encore prospects ou déjà clientes.</div>
+            Prospects acquis : un inconnu a rempli le formulaire de la campagne et une fiche a été créée pour lui (une seule par e-mail) ; il reste compté s'il devient client.</div>
         </section>
       </ng-container>
     </ng-container>

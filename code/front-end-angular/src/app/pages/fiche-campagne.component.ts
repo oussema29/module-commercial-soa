@@ -22,6 +22,8 @@ interface Vue {
   campagne: Campagne;
   interesses: Interesse[];
   prospects: Client[];
+  /** Prospects acquis passés depuis au statut CLIENT. */
+  convertis: number;
   invitations: Invitation[];
   echecs: Invitation[];
   devis: Devis[] | null;
@@ -31,7 +33,7 @@ interface Vue {
 }
 
 /**
- * Fiche campagne. Pour tous : informations, clients intéressés, nouvelles fiches, invitations (adresses à corriger).
+ * Fiche campagne. Pour tous : informations, clients intéressés, prospects acquis, invitations (adresses à corriger).
  * Devis liés : rôles qui lisent les devis. Performance, publics, contenus, rapport PDF : rôles qui lisent la performance.
  */
 @Component({
@@ -52,7 +54,7 @@ interface Vue {
             <div><div class="cle">Statut</div><div class="val"><app-statut genre="campagne" [valeur]="etat.donnee.campagne.statut"></app-statut></div></div>
             <div><div class="cle">Objectif</div><div class="val">{{ objectifs[etat.donnee.campagne.objectif] ?? etat.donnee.campagne.objectif }}</div></div>
             <div><div class="cle">Période</div><div class="val">{{ etat.donnee.campagne.dateDebut | dateFr }} – {{ etat.donnee.campagne.dateFin | dateFr }}</div></div>
-            <div><div class="cle">Nouvelles fiches</div><div class="val">{{ etat.donnee.prospects.length }}</div></div>
+            <div><div class="cle">Prospects acquis</div><div class="val">{{ etat.donnee.prospects.length }}</div></div>
           </div>
           <div class="pdf" *ngIf="droits.performance">
             <button type="button" class="bouton" (click)="rapport(etat.donnee.campagne)" [disabled]="enCours">
@@ -84,12 +86,14 @@ interface Vue {
             <p class="discret" *ngIf="!etat.donnee.interesses.length">Aucune réponse pour l'instant.</p>
           </section>
           <section class="carte">
-            <h2>Nouvelles fiches ({{ etat.donnee.prospects.length }})</h2>
-            <p class="discret" *ngIf="etat.donnee.prospects.length">Créées par le formulaire de la campagne. À droite, leur statut aujourd'hui.</p>
+            <h2>Prospects acquis ({{ etat.donnee.prospects.length }})</h2>
+            <p class="discret">Inconnus qui ont rempli le formulaire de la campagne : une fiche a été créée pour chacun (une seule par e-mail).
+              <ng-container *ngIf="etat.donnee.convertis"> Dont {{ etat.donnee.convertis }} devenu(s) client(s) depuis.</ng-container>
+              À droite, le statut d'aujourd'hui.</p>
             <div class="ligne" *ngFor="let c of etat.donnee.prospects">
               <a class="lien" [routerLink]="['/clients', c.id]">{{ c.nom }}</a><app-statut genre="client" [valeur]="c.statut"></app-statut>
             </div>
-            <p class="discret" *ngIf="!etat.donnee.prospects.length">Aucune fiche venue de cette campagne.</p>
+            <p class="discret" *ngIf="!etat.donnee.prospects.length">Aucun prospect acquis par cette campagne.</p>
           </section>
           <section class="carte">
             <div class="titre-ligne"><h2>Invitations</h2>
@@ -201,6 +205,7 @@ export class FicheCampagneComponent implements OnChanges {
         campagne: r.campagne,
         interesses: r.interesses,
         prospects: r.prospects,
+        convertis: r.prospects.filter((c) => c.statut === 'CLIENT').length,
         invitations: r.invitations,
         echecs: r.invitations.filter((i) => !!i.erreurEnvoi),
         devis: r.devis,
