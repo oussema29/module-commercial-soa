@@ -166,37 +166,37 @@ export function horsCampagne(v: Pick<Vue, 'devis' | 'performances'>): { devis: n
           <div class="defile" *ngIf="p.contenu.length; else aucune">
             <table class="t perf">
               <thead><tr>
-                <th scope="col">Campagne</th><th scope="col">Statut</th><th scope="col" class="nombre">Budget prévu</th>
-                <th scope="col" class="nombre">Dépensé</th><th scope="col" class="nombre">Clics</th>
+                <th scope="col">Campagne</th><th scope="col">Statut</th><th scope="col" class="nombre">Budget prévu (DT)</th>
+                <th scope="col" class="nombre">Dépensé (DT)</th><th scope="col" class="nombre">Clics</th>
                 <th scope="col" class="nombre">Prospects acquis</th><th scope="col" class="nombre">Clients intéressés</th>
-                <th scope="col" class="nombre">Devis acceptés</th><th scope="col" class="nombre">CA (HT)</th>
-                <th scope="col" class="nombre">CPC</th><th scope="col" class="nombre">ROI</th>
+                <th scope="col" class="nombre">Devis acceptés</th><th scope="col" class="nombre">CA HT (DT)</th>
+                <th scope="col" class="nombre">CPC (DT)</th><th scope="col" class="nombre">ROI</th>
               </tr></thead>
               <tbody>
                 <tr *ngFor="let l of p.contenu">
                   <td><a class="lien" [routerLink]="['/campagnes', l.campagneId]">{{ l.nom }}</a></td>
                   <td><app-statut genre="campagne" [valeur]="l.statut"></app-statut></td>
-                  <td class="nombre">{{ l.montantPrevu | montant }}</td>
-                  <td class="nombre">{{ l.montantDepense | montant }}</td>
+                  <td class="nombre">{{ l.montantPrevu | montant:false }}</td>
+                  <td class="nombre">{{ l.montantDepense | montant:false }}</td>
                   <td class="nombre">{{ l.clics | entier }}</td>
                   <td class="nombre">{{ etat.donnee.prospects.get(l.campagneId) ?? 0 }}</td>
                   <td class="nombre">{{ l.clientsInteresses | entier }}</td>
                   <td class="nombre">{{ l.devisAcceptes | entier }}</td>
-                  <td class="nombre">{{ l.chiffreAffairesAttribue | montant }}</td>
-                  <td class="nombre">{{ l.cpc | montant }}</td>
+                  <td class="nombre">{{ l.chiffreAffairesAttribue | montant:false }}</td>
+                  <td class="nombre">{{ l.cpc | montant:false }}</td>
                   <td class="nombre"><strong>{{ l.roi | pourcentage }}</strong></td>
                 </tr>
               </tbody>
               <tfoot><tr>
                 <td>Total</td><td><br></td>
-                <td class="nombre">{{ p.totaux.montantPrevu | montant }}</td>
-                <td class="nombre">{{ p.totaux.montantDepense | montant }}</td>
+                <td class="nombre">{{ p.totaux.montantPrevu | montant:false }}</td>
+                <td class="nombre">{{ p.totaux.montantDepense | montant:false }}</td>
                 <td class="nombre">{{ p.totaux.clics | entier }}</td>
                 <td class="nombre">{{ etat.donnee.totalProspects }}</td>
                 <td class="nombre">{{ p.totaux.clientsInteresses | entier }}</td>
                 <td class="nombre">{{ p.totaux.devisAcceptes | entier }}</td>
-                <td class="nombre">{{ p.totaux.chiffreAffairesAttribue | montant }}</td>
-                <td class="nombre">{{ p.totaux.cpc | montant }}</td>
+                <td class="nombre">{{ p.totaux.chiffreAffairesAttribue | montant:false }}</td>
+                <td class="nombre">{{ p.totaux.cpc | montant:false }}</td>
                 <td class="nombre">{{ p.totaux.roi | pourcentage }}</td>
               </tr></tfoot>
             </table>
@@ -225,8 +225,12 @@ export function horsCampagne(v: Pick<Vue, 'devis' | 'performances'>): { devis: n
     .titre-ligne { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
     .taux { font-size: 12.5px; color: var(--sarcelle-fonce); font-weight: 600; }
     .pied { border-top: 1px solid var(--bord-leger); padding-top: 10px; white-space: pre-line; }
-    .perf { min-width: 980px; }
-    .perf td:first-child { min-width: 170px; }
+    /* 11 colonnes : en-têtes sur deux lignes, unité dans l'en-tête, marges réduites ; tout tient dès 1280 px de large. */
+    .perf { font-size: 13px; }
+    .perf th { white-space: normal; vertical-align: bottom; line-height: 1.3; padding: 8px 7px; }
+    .perf td { padding: 10px 7px; }
+    .perf th:first-child, .perf td:first-child { padding-left: 12px; min-width: 130px; }
+    .perf th:last-child, .perf td:last-child { padding-right: 12px; }
   `],
 })
 export class AccueilComponent {

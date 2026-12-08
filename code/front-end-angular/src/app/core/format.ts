@@ -4,9 +4,9 @@ import { StatutCampagne, StatutClient, StatutDevis } from './models';
 const MONTANT = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 const ENTIER = new Intl.NumberFormat('fr-FR');
 
-/** Montant en dinars, trois décimales. `null` s'affiche « — ». */
-export function montant(v: number | null | undefined): string {
-  return v === null || v === undefined ? '—' : `${MONTANT.format(v)} DT`;
+/** Montant en dinars, trois décimales. `null` s'affiche « — ». Sans unité quand l'en-tête de colonne dit déjà « DT ». */
+export function montant(v: number | null | undefined, unite = true): string {
+  return v === null || v === undefined ? '—' : `${MONTANT.format(v)}${unite ? ' DT' : ''}`;
 }
 
 export function entier(v: number | null | undefined): string {
@@ -55,7 +55,7 @@ export const LIBELLES = {
 
 @Pipe({ name: 'montant', standalone: true })
 export class MontantPipe implements PipeTransform {
-  transform(v: number | null | undefined): string { return montant(v); }
+  transform(v: number | null | undefined, unite = true): string { return montant(v, unite); }
 }
 
 @Pipe({ name: 'entier', standalone: true })
