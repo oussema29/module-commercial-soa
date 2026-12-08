@@ -48,7 +48,7 @@ export function chiffresDuRole(role: Role, d: Pick<Donnees, 'clients' | 'devis' 
   if (role === 'COMMERCIAL' && v) {
     return [
       { libelle: 'Prospects', valeur: entier(c.parStatut.PROSPECT), detail: 'À qualifier et convertir' },
-      { libelle: 'Clients', valeur: entier(c.parStatut.CLIENT), detail: `${entier(c.parStatut.INACTIF)} inactif(s)` },
+      { libelle: 'Clients', valeur: entier(c.parStatut.CLIENT), detail: `+ ${entier(c.parStatut.INACTIF)} inactif(s), non comptés` },
       { libelle: 'Devis acceptés', valeur: entier(v.parStatut.ACCEPTE), detail: `Taux d'acceptation ${pourcentage(v.tauxAcceptation)}` },
       { libelle: "Chiffre d'affaires accepté", valeur: montant(v.montantHTAccepte), detail: "Hors taxes · toute l'équipe" },
     ];
@@ -103,6 +103,14 @@ function vue(role: Role, d: Donnees): Vue {
     prospects: new Map(c.parCampagneSource.map((p) => [p.campagneId, p.total])),
     totalProspects: c.venusDeCampagnes,
   };
+}
+
+/** Devis acceptés sans campagne : différence entre les statistiques de Quotation et les totaux de performance. */
+export function horsCampagne(v: Pick<Vue, 'devis' | 'performances'>): { devis: number; montant: number } | null {
+  if (!v.devis || !v.performances) return null;
+  const devis = v.devis.parStatut.ACCEPTE - v.performances.totaux.devisAcceptes;
+  const montant = v.devis.montantHTAccepte - v.performances.totaux.chiffreAffairesAttribue;
+  return devis > 0 ? { devis, montant } : null;
 }
 
 @Component({
@@ -194,6 +202,9 @@ function vue(role: Role, d: Donnees): Vue {
             </table>
           </div>
           <ng-template #aucune><p class="discret">Aucune campagne pour l'instant.</p></ng-template>
+          <p class="discret" *ngIf="horsCampagne(etat.donnee) as h">Hors campagne (devis sans campagne liée) :
+            {{ h.devis | entier }} devis accepté(s), {{ h.montant | montant }} HT. Avec les totaux ci-dessus, on retrouve
+            les {{ etat.donnee.devis?.parStatut?.ACCEPTE | entier }} devis acceptés du module.</p>
           <div class="discret">« — » : rien n'a été dépensé ou aucun clic. CA : devis acceptés liés à la campagne, hors taxes.
             Prospects acquis : un inconnu a rempli le formulaire de la campagne et une fiche a été créée pour lui (une seule par e-mail) ; il reste compté s'il devient client.</div>
         </section>
@@ -219,6 +230,7 @@ function vue(role: Role, d: Donnees): Vue {
   `],
 })
 export class AccueilComponent {
+  readonly horsCampagne = horsCampagne;
   readonly vue$: Observable<Etat<Vue>>;
   readonly config$: Observable<Etat<{ nombre: number; libelle: string }[]>> | null;
 

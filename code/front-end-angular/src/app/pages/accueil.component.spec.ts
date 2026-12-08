@@ -1,5 +1,5 @@
-import { chiffresDuRole } from './accueil.component';
-import { StatistiquesCampagnes, StatistiquesClients, StatistiquesDevis } from '../core/models';
+import { chiffresDuRole, horsCampagne } from './accueil.component';
+import { PerformancesCampagnes, StatistiquesCampagnes, StatistiquesClients, StatistiquesDevis } from '../core/models';
 
 const clients: StatistiquesClients = {
   total: 9, parStatut: { PROSPECT: 3, CLIENT: 5, INACTIF: 1 }, parType: { PARTICULIER: 4, ENTREPRISE: 5 },
@@ -27,5 +27,15 @@ describe('chiffres du tableau de bord par rôle', () => {
 
   it('Direction et ADMIN : même vue d\'ensemble', () => {
     expect(chiffresDuRole('RESPONSABLE', { clients, devis, campagnes })).toEqual(chiffresDuRole('ADMIN', { clients, devis, campagnes }));
+  });
+
+  it('hors campagne : devis acceptés sans campagne = statistiques de Quotation − totaux de performance', () => {
+    const totaux = { montantPrevu: 6000, montantDepense: 2400, impressions: 0, clics: 0, prospectsGeneres: 0,
+      clientsInteresses: 2, devisAcceptes: 2, chiffreAffairesAttribue: 26200, cpc: null, roi: null };
+    const perf: PerformancesCampagnes = { contenu: [], page: 0, taille: 20, total: 0, totaux } as unknown as PerformancesCampagnes;
+    expect(horsCampagne({ devis, performances: perf })).toEqual({ devis: 1, montant: 3960 });
+    expect(horsCampagne({ devis: null, performances: perf })).toBeNull();
+    const tout = { ...perf, totaux: { ...totaux, devisAcceptes: 3, chiffreAffairesAttribue: 30160 } };
+    expect(horsCampagne({ devis, performances: tout })).toBeNull();
   });
 });
