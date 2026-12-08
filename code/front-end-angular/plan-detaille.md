@@ -22,7 +22,7 @@ ADMIN hérite de tous les droits. RESPONSABLE est affiché **« Direction »** d
 
 | Donnée de l'API | Libellé à l'écran | Remarque |
 |---|---|---|
-| Fiches clients avec `campagneSourceId` (lu dans Customer) | **Nouveaux prospects** | Seul chiffre affiché pour les réponses au formulaire public : ce sont les fiches réellement créées, la même chose que la liste des clients filtrée par campagne d'origine. Le compteur `prospectsGeneres` de Campaign (formulaires reçus, doublons compris) n'est pas affiché |
+| Fiches clients avec `campagneSourceId` (lu dans Customer) | **Nouvelles fiches** | Seul chiffre affiché pour les réponses au formulaire public : ce sont les fiches réellement créées (encore prospects ou déjà clientes : le mot « prospect » est évité pour cette raison), la même chose que la liste des clients filtrée par campagne d'origine. Le compteur `prospectsGeneres` de Campaign (formulaires reçus, doublons compris) n'est pas affiché |
 | `clientsInteresses` | **Clients intéressés** | Clients existants ayant cliqué « Je suis intéressé » |
 | `chiffreAffairesAttribue` | **Chiffre d'affaires (HT)** | Somme des devis acceptés liés à la campagne, en HT |
 | `roi`, `cpc` à `null` | « — » | Rien de dépensé, ou aucun clic |
@@ -71,7 +71,7 @@ Le devis se lit **à travers le client** : on suit ce que chaque client a accept
 | Rôle | Chiffres | Source |
 |---|---|---|
 | COMMERCIAL | Prospects · Clients · Devis acceptés · Chiffre d'affaires accepté (HT) | stats clients, stats devis |
-| MARKETING | Campagnes actives · En brouillon · Terminées · Nouveaux prospects (toutes campagnes) | stats campagnes, `venusDeCampagnes` des stats clients |
+| MARKETING | Campagnes actives · En brouillon · Terminées · Nouvelles fiches (toutes campagnes) | stats campagnes, `venusDeCampagnes` des stats clients |
 | Direction | Clients · Devis envoyés · Devis acceptés (montant HT) · Campagnes actives | stats clients, devis, campagnes |
 | ADMIN | Les chiffres de la Direction **+** bloc « Ce que vous configurez » : catégories · produits · taxes · canaux | idem + longueurs des listes |
 
@@ -101,7 +101,7 @@ Le devis se lit **à travers le client** : on suit ce que chaque client a accept
 | Clients | Barres par statut et par type ; nombre de clients par catégorie | tous |
 | Devis | Barres par statut ; montant HT accepté, TTC en attente ; taux d'acceptation | COMMERCIAL, Direction, ADMIN |
 | Campagnes | Répartition par statut | tous |
-| Performance | Tableau par campagne : budget prévu / dépensé, impressions, clics, nouveaux prospects (`parCampagneSource`), clients intéressés, devis acceptés, CA (HT), CPC, ROI ; ligne de totaux | MARKETING, Direction, ADMIN |
+| Performance | Tableau par campagne : budget prévu / dépensé, impressions, clics, nouvelles fiches (`parCampagneSource`), clients intéressés, devis acceptés, CA (HT), CPC, ROI ; ligne de totaux | MARKETING, Direction, ADMIN |
 
 **À faire**
 - [ ] Les blocs ci-dessus, dans l'accueil de chaque rôle concerné
@@ -125,7 +125,7 @@ Le devis se lit **à travers le client** : on suit ce que chaque client a accept
 | **Devis** | En-tête, client (lien), lignes, remises, totaux HT / TVA / TTC, campagne liée (lien), bouton PDF | ADMIN, COMMERCIAL, Direction |
 | **Campagne** | Informations (objectif, dates, statut) | tous |
 | | Clients intéressés (réponses, avec le nom lu chez Customer) | tous |
-| | Nouveaux prospects : nombre et liste des fiches venues de la campagne (`/clients?campagneSourceId=`) | tous |
+| | Nouvelles fiches : nombre et liste des fiches venues de la campagne (`/clients?campagneSourceId=`) | tous |
 | | Devis liés (`/devis?campagneId=`) | ADMIN, COMMERCIAL, Direction |
 | | Invitations : envois réussis et **adresses à corriger** (échecs avec nom, e-mail et cause, lien vers la fiche client) | tous |
 | | Performance et budget, publics, contenus, rapport PDF | ADMIN, MARKETING, Direction |

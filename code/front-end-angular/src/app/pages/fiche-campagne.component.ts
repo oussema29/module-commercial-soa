@@ -31,7 +31,7 @@ interface Vue {
 }
 
 /**
- * Fiche campagne. Pour tous : informations, clients intéressés, nouveaux prospects, invitations (adresses à corriger).
+ * Fiche campagne. Pour tous : informations, clients intéressés, nouvelles fiches, invitations (adresses à corriger).
  * Devis liés : rôles qui lisent les devis. Performance, publics, contenus, rapport PDF : rôles qui lisent la performance.
  */
 @Component({
@@ -52,7 +52,7 @@ interface Vue {
             <div><div class="cle">Statut</div><div class="val"><app-statut genre="campagne" [valeur]="etat.donnee.campagne.statut"></app-statut></div></div>
             <div><div class="cle">Objectif</div><div class="val">{{ objectifs[etat.donnee.campagne.objectif] ?? etat.donnee.campagne.objectif }}</div></div>
             <div><div class="cle">Période</div><div class="val">{{ etat.donnee.campagne.dateDebut | dateFr }} – {{ etat.donnee.campagne.dateFin | dateFr }}</div></div>
-            <div><div class="cle">Nouveaux prospects</div><div class="val">{{ etat.donnee.prospects.length }}</div></div>
+            <div><div class="cle">Nouvelles fiches</div><div class="val">{{ etat.donnee.prospects.length }}</div></div>
           </div>
           <div class="pdf" *ngIf="droits.performance">
             <button type="button" class="bouton" (click)="rapport(etat.donnee.campagne)" [disabled]="enCours">
@@ -84,7 +84,8 @@ interface Vue {
             <p class="discret" *ngIf="!etat.donnee.interesses.length">Aucune réponse pour l'instant.</p>
           </section>
           <section class="carte">
-            <h2>Nouveaux prospects ({{ etat.donnee.prospects.length }})</h2>
+            <h2>Nouvelles fiches ({{ etat.donnee.prospects.length }})</h2>
+            <p class="discret" *ngIf="etat.donnee.prospects.length">Créées par le formulaire de la campagne. À droite, leur statut aujourd'hui.</p>
             <div class="ligne" *ngFor="let c of etat.donnee.prospects">
               <a class="lien" [routerLink]="['/clients', c.id]">{{ c.nom }}</a><app-statut genre="client" [valeur]="c.statut"></app-statut>
             </div>

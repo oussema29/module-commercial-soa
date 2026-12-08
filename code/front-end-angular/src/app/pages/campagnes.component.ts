@@ -31,7 +31,7 @@ import { StatutComponent } from '../shared/statut.component';
         <ng-container *ngIf="etat.statut === 'pret'">
           <div class="defile" *ngIf="etat.donnee.liste.length; else vide">
             <table class="t">
-              <thead><tr><th scope="col">Campagne</th><th scope="col">Objectif</th><th scope="col">Statut</th><th scope="col">Période</th><th scope="col" class="nombre">Nouveaux prospects</th></tr></thead>
+              <thead><tr><th scope="col">Campagne</th><th scope="col">Objectif</th><th scope="col">Statut</th><th scope="col">Période</th><th scope="col" class="nombre">Nouvelles fiches</th></tr></thead>
               <tbody>
                 <tr *ngFor="let c of etat.donnee.liste">
                   <td><a class="lien" [routerLink]="['/campagnes', c.id]">{{ c.nom }}</a></td>
