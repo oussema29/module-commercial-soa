@@ -47,6 +47,14 @@ services:
       - gateway-service
     ports: ["5173:5173"]
 
+  front-angular:
+    build: ./front-end-angular
+    container_name: commercial-front-angular
+    profiles: ["services"]
+    depends_on:
+      - gateway-service
+    ports: ["4200:4200"]
+
   customer-service:
     build: ./customer-service
     container_name: customer-service

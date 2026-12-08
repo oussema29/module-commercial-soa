@@ -12,6 +12,7 @@ code/
 ├── campaign-service/       Oussema Arfaoui     port 8083  base campaign_db  (MySQL 3309)
 ├── auth-service/           (provisoire)        port 8084  pas de base : utilisateurs fictifs, émet des JWT
 ├── gateway-service/        (tout le trinôme)   port 8080  passerelle : UN SEUL point d'entrée, route vers les quatre services
+├── front-end-angular/      (tout le trinôme)   port 4200  interface Angular de consultation, un écran par rôle
 └── README.md
 ```
 
@@ -50,7 +51,7 @@ Pour ouvrir la démonstration web après le démarrage Docker :
 http://localhost:5173
 ```
 
-Le front est léger (HTML/CSS/JavaScript) et passe par la passerelle sur `/api`. Il garde des données fictives visibles si les services ne sont pas encore prêts.
+Ce front léger de démonstration (HTML/CSS/JavaScript, port 5173) précède l'interface Angular (port 4200, voir plus bas). Il passe par la passerelle sur `/api`. Il garde des données fictives visibles si les services ne sont pas encore prêts.
 
 Ou les services sur le poste (seulement l'infrastructure dans Docker) :
 
@@ -78,6 +79,39 @@ python scenarios/scenario_complet.py --log-campaign docker:campaign-service --lo
 Sans `SECURITY_MODE=jwt` (valeur par défaut : `none`), aucune authentification : toutes les routes sont ouvertes. Le **service de login (`auth-service`) est provisoire** : quatre utilisateurs fictifs, un par rôle (`admin@exemple.tn` / `admin-demo-1`, `commercial@exemple.tn` / `commercial-demo-1`, `marketing@exemple.tn` / `marketing-demo-1`, `responsable@exemple.tn` / `responsable-demo-1`), des mots de passe chiffrés (BCrypt), un jeton d'une heure. Il sera remplacé par le service Authentication de l'autre trinôme ; les trois autres services ne dépendent pas de lui.
 
 Les identifiants MySQL (`root` / `soa`) et le secret JWT par défaut sont **de développement** : données fictives uniquement.
+
+## Front Angular (consultation par rôle)
+
+`front-end-angular/` est l'interface de l'application : Angular 16, en **lecture seule** (version consultation). Elle passe uniquement par la passerelle (`/api/...` → `http://passerelle/...`) et n'affiche jamais un écran ou un bloc que le rôle connecté ne peut pas lire : les droits de `src/app/core/droits.ts` sont recopiés des `SecurityConfig`.
+
+Avec Docker (lancer les services en mode JWT, l'interface demande une connexion) :
+
+```
+SECURITY_MODE=jwt docker compose --profile services up -d --build
+http://localhost:4200
+```
+
+Sur le poste (Node 16.14 ou plus ; passerelle sur le port 8080) :
+
+```
+cd front-end-angular
+npm ci
+npm start                     # http://localhost:4200 ; proxy.conf.json relaie /api vers localhost:8080
+npm run test:ci               # tests unitaires dans un navigateur sans fenêtre (CHROME_BIN peut désigner Edge)
+python outils/donnees_demo.py # données de démonstration, chargées par la passerelle avec le compte administrateur
+```
+
+Comptes de démonstration : les quatre comptes d'`auth-service` ci-dessus (la page de connexion les propose en un clic). RESPONSABLE s'affiche « Direction ».
+
+| Écran | Commercial | Marketing | Direction, Administrateur |
+|---|---|---|---|
+| Tableau de bord | prospects, clients, devis acceptés, CA accepté (HT) ; répartitions | campagnes par statut, nouveaux prospects ; performance des campagnes | vue d'ensemble, répartitions, performance ; l'administrateur voit aussi ce qu'il configure |
+| Clients et fiche client | oui, avec contacts, interactions et devis du client | oui, sans contacts ni devis | oui, tout |
+| Devis et fiche devis (PDF) | oui | non (absent du menu) | oui |
+| Campagnes et fiche campagne | informations, intéressés, prospects, invitations, devis liés | tout sauf les devis liés ; rapport PDF | tout |
+| Référentiels | catégories, catalogue, taxes | catégories, catalogue, canaux | tout |
+
+« Nouveaux prospects » compte les fiches clients réellement créées depuis une campagne (`campagneSourceId`), lues dans Customer. Le plan et l'état des incréments sont dans `front-end-angular/liste-increments.md` et `plan-detaille.md`.
 
 ## Conventions (identiques dans les trois services)
 
