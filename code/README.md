@@ -101,6 +101,17 @@ npm run test:ci               # tests unitaires dans un navigateur sans fenêtre
 python outils/donnees_demo.py # données de démonstration, chargées par la passerelle avec le compte administrateur
 ```
 
+**Données de démonstration.** Pour une démonstration, partir de bases vides et charger **seulement** `outils/donnees_demo.py` : le scénario de test (`scenarios/scenario_complet.py`) ajoute ses propres fiches, suffixées par un code (« Offre 8ca928c9 »…), qui n'ont pas leur place dans une démo. RabbitMQ doit tourner : les prospects du formulaire et le chiffre d'affaires des campagnes passent par lui. Pour que les clients « répondent » (intéressé, devis accepté ou refusé), donner au script les logs où l'e-mail simulé écrit ses liens :
+
+```
+# depuis code/, avec docker compose :
+python front-end-angular/outils/donnees_demo.py --log-quotation docker:quotation-service --log-campaign docker:campaign-service
+# services lancés à la main : donner les fichiers de log
+python front-end-angular/outils/donnees_demo.py --log-quotation quotation.log --log-campaign campaign.log
+```
+
+Les données racontent une histoire cohérente : « Hiver solaire » (e-mail aux PME et publicité Facebook) amène un client intéressé (Atlas) et deux prospects par le formulaire (Sonia, BatiPlus), dont l'une accepte son devis et devient cliente ; « Fidélité grands comptes », par e-mail seulement, ne coûte rien et amène l'acceptation de GreenCore ; « Salon Énergie Sousse » commence dans 90 jours et reste en brouillon ; quelques devis sont hors campagne.
+
 Comptes de démonstration : les quatre comptes d'`auth-service` ci-dessus (la page de connexion les propose en un clic). RESPONSABLE s'affiche « Direction ».
 
 | Écran | Commercial | Marketing | Direction, Administrateur |
