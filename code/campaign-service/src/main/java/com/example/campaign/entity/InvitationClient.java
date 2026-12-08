@@ -28,6 +28,11 @@ public class InvitationClient {
     // Référence au client chez Customer (pas de clé étrangère)
     private UUID clientId;
 
+    // Copie du nom et de l'email lus chez Customer au dernier envoi : le marketing sait à qui l'envoi a échoué
+    // sans rappeler Customer (« copie plutôt que rappel »)
+    private String nomDestinataire;
+    private String emailDestinataire;
+
     @Column(nullable = false, unique = true)
     private String jeton;
 
@@ -46,6 +51,12 @@ public class InvitationClient {
 
     public UUID getClientId() { return clientId; }
     public void setClientId(UUID clientId) { this.clientId = clientId; }
+
+    public String getNomDestinataire() { return nomDestinataire; }
+    public void setNomDestinataire(String nomDestinataire) { this.nomDestinataire = nomDestinataire; }
+
+    public String getEmailDestinataire() { return emailDestinataire; }
+    public void setEmailDestinataire(String emailDestinataire) { this.emailDestinataire = emailDestinataire; }
 
     public String getJeton() { return jeton; }
     public void setJeton(String jeton) { this.jeton = jeton; }

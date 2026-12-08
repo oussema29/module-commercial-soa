@@ -19,7 +19,7 @@ Lancer une campagne : vérifier les conditions, lire Customer (seulement si un p
 
 ## 2. Modèle de données
 
-**InvitationClient** : `id` (UUID), `campagne` (clé étrangère interne), `clientId` (UUID externe), `jeton` (valeur aléatoire non devinable, unique, **jamais exposée par l'API**), `envoyeLe` (vide si l'envoi a échoué), `erreurEnvoi` (cause de l'échec), `repondueLe` (vide tant que le client n'a pas répondu).
+**InvitationClient** : `id` (UUID), `campagne` (clé étrangère interne), `clientId` (UUID externe), `nomDestinataire` et `emailDestinataire` (copie du nom et de l'email lus chez Customer au dernier envoi : le marketing sait quelle adresse faire corriger par le commercial), `jeton` (valeur aléatoire non devinable, unique, **jamais exposée par l'API**), `envoyeLe` (vide si l'envoi a échoué), `erreurEnvoi` (cause de l'échec), `repondueLe` (vide tant que le client n'a pas répondu).
 
 `PerformanceCampagne.prospectsGeneres` est augmenté à chaque formulaire public.
 
@@ -56,6 +56,8 @@ La colonne « Rôles » est le contrat : elle est **appliquée à l'étape E3** 
 |---|---|---|---|
 | `id` | string (uuid) | oui |  |
 | `clientId` | string (uuid) | oui |  |
+| `nomDestinataire` | string | non | copie, peut être null |
+| `emailDestinataire` | string | non | copie de l'adresse utilisée, peut être null |
 | `envoyeLe` | string (date-time) | non | peut être null |
 | `erreurEnvoi` | string | non | peut être null |
 | `repondueLe` | string (date-time) | non | peut être null |
@@ -111,7 +113,7 @@ La colonne « Rôles » est le contrat : elle est **appliquée à l'étape E3** 
 - **Appel à Customer (I2)** : seulement s'il existe un public `CLIENTS_EXISTANTS`. `GET /clients/destinataires?categorieId=…` (toutes les pages). 404 de Customer (catégorie inconnue) → **422**. Customer indisponible → **503** et la campagne reste BROUILLON.
 - Une invitation est créée **pour chaque** destinataire, avec un jeton ; l'email (via `envoyerEmail`, simulé) contient le contenu et le lien personnel. Un envoi en échec **ne bloque pas** : l'invitation garde `erreurEnvoi`, `envoyeLe` reste vide, la campagne devient **ACTIVE quand même**.
 - **Liste vide acceptée** : si Customer ne renvoie aucun client, ou s'il n'y a que des publics externes, la campagne devient ACTIVE avec 0 invitation.
-- Réponse de `lancer` : nombre d'envois réussis et liste des échecs `{clientId, cause}`.
+- Réponse de `lancer` : nombre d'envois réussis et liste des échecs `{clientId, nom, email, cause}`.
 - **Renvoyer** (`POST …/invitations/renvoyer`) : campagne **ACTIVE** (409 sinon) ; relit Customer ; ne retient que les invitations en échec ; un client devenu `INACTIF` n'est plus renvoyé ; une invitation déjà envoyée n'est **jamais** renvoyée. Customer indisponible → 503.
 - `GET …/invitations` : filtre `envoi=ECHEC` ou `REUSSI`, paginée ; **le jeton n'apparaît jamais**.
 - `GET …/reponses` : clients existants ayant répondu, `{clientId, repondueLe}` ; accessible aussi au COMMERCIAL ; sans nom ni email (l'interface les lit dans Customer).

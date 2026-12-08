@@ -1351,6 +1351,14 @@ components:
       properties:
         id: *id002
         clientId: *id002
+        nomDestinataire:
+          type: string
+          nullable: true
+          description: Copie du nom lu chez Customer au dernier envoi
+        emailDestinataire:
+          type: string
+          nullable: true
+          description: Copie de l'email utilisé au dernier envoi (le marketing sait quelle adresse faire corriger)
         envoyeLe:
           type: string
           format: date-time
@@ -1388,6 +1396,10 @@ components:
             type: object
             properties:
               clientId: *id002
+              nom:
+                type: string
+              email:
+                type: string
               cause:
                 type: string
             required:
@@ -1400,6 +1412,8 @@ components:
         envoisReussis: 48
         echecs:
         - clientId: 9a2f7c31-84b6-4d10-b3e5-6c8a1d0e9f52
+          nom: GreenCore
+          email: info@greencore
           cause: Adresse email invalide
     CampagnePublique:
       type: object

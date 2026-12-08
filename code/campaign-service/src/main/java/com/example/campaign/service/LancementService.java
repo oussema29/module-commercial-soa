@@ -89,7 +89,7 @@ public class LancementService {
             if (envoyer(c, inv, d)) {
                 reussis++;
             } else {
-                echecs.add(new EchecEnvoi(d.clientId(), inv.getErreurEnvoi()));
+                echecs.add(new EchecEnvoi(d.clientId(), d.nom(), d.email(), inv.getErreurEnvoi()));
             }
         }
 
@@ -118,7 +118,7 @@ public class LancementService {
             if (envoyer(c, inv, d)) {
                 reussis++;
             } else {
-                echecs.add(new EchecEnvoi(d.clientId(), inv.getErreurEnvoi()));
+                echecs.add(new EchecEnvoi(d.clientId(), d.nom(), d.email(), inv.getErreurEnvoi()));
             }
         }
         return new ResultatEnvoi(reussis, echecs);
@@ -146,6 +146,9 @@ public class LancementService {
         String texte = "Bonjour " + d.nom() + ",\n\n" + contenu.getTitre() + "\n"
                 + (contenu.getTexte() == null ? "" : contenu.getTexte() + "\n")
                 + "\nJe suis intéressé : " + lien + "\n";
+        // Copie de l'adresse utilisée (reprise au renvoi si elle a été corrigée chez Customer)
+        inv.setNomDestinataire(d.nom());
+        inv.setEmailDestinataire(d.email());
         try {
             envoiEmail.envoyer(d.email(), contenu.getTitre(), texte, null);
             inv.setEnvoyeLe(Instant.now(clock));

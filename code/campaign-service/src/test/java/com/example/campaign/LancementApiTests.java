@@ -226,12 +226,16 @@ class LancementApiTests {
                 .andExpect(jsonPath("$.envoisReussis").value(2))
                 .andExpect(jsonPath("$.echecs.length()").value(1))
                 .andExpect(jsonPath("$.echecs[0].clientId").value(beta.clientId().toString()))
+                .andExpect(jsonPath("$.echecs[0].nom").value("Beta"))
+                .andExpect(jsonPath("$.echecs[0].email").value("beta@x.tn"))
                 .andExpect(jsonPath("$.echecs[0].cause").value("Adresse email invalide"));
         statutEst(id, "ACTIVE");
 
         mvc.perform(get("/campagnes/" + id + "/invitations?envoi=ECHEC"))
                 .andExpect(jsonPath("$.total").value(1))
                 .andExpect(jsonPath("$.contenu[0].erreurEnvoi").value("Adresse email invalide"))
+                .andExpect(jsonPath("$.contenu[0].nomDestinataire").value("Beta"))
+                .andExpect(jsonPath("$.contenu[0].emailDestinataire").value("beta@x.tn"))
                 .andExpect(jsonPath("$.contenu[0].envoyeLe").doesNotExist())
                 .andExpect(jsonPath("$.contenu[0].jeton").doesNotExist());
         mvc.perform(get("/campagnes/" + id + "/invitations?envoi=REUSSI")).andExpect(jsonPath("$.total").value(2));
@@ -256,6 +260,9 @@ class LancementApiTests {
         verify(email, times(1)).envoyer(any(), any(), any(), any());
         verify(email).envoyer(org.mockito.ArgumentMatchers.eq("beta-corrige@x.tn"), any(), any(), any());
         mvc.perform(get("/campagnes/" + id + "/invitations?envoi=ECHEC")).andExpect(jsonPath("$.total").value(1));
+        // l'invitation de Beta garde maintenant l'email corrigé
+        mvc.perform(get("/campagnes/" + id + "/invitations?envoi=REUSSI"))
+                .andExpect(jsonPath("$.contenu[?(@.clientId == '" + beta.clientId() + "')].emailDestinataire").value("beta-corrige@x.tn"));
     }
 
     @Test
